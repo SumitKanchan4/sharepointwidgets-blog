@@ -1,5 +1,4 @@
 ---
-import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import BaseHead from '../../components/BaseHead.astro';
 import Footer from '../../components/Footer.astro';
@@ -7,106 +6,341 @@ import FormattedDate from '../../components/FormattedDate.astro';
 import Header from '../../components/Header.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
 
-const posts = (await getCollection('blog')).sort(
-	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-);
+const STARTER_SLUGS = new Set([
+	'first-post',
+	'second-post',
+	'third-post',
+	'markdown-style-guide',
+	'using-mdx',
+]);
+
+const getPostTag = (post: any): string => {
+	if (post.data.categories && post.data.categories.length > 0) {
+		return post.data.categories[0];
+	}
+	const text = `${post.data.title} ${post.data.description || ''}`.toLowerCase();
+	if (/\b(copilot|agent|agentic|llm|openai|chatgpt|\bai\b)\b/.test(text)) return 'AI & Agents';
+	if (/\b(azure|entra|federated|graph|oauth|function|app service)\b/.test(text)) return 'Azure';
+	if (/\b(power automate|power apps|power platform|flow|dataverse)\b/.test(text)) return 'Power Platform';
+	if (/\b(powershell|pnp|script|cli|automation)\b/.test(text)) return 'PowerShell';
+	if (/\b(spfx|react|typescript|javascript|node)\b/.test(text)) return 'Development';
+	return 'SharePoint & M365';
+};
+
+const posts = (await getCollection('blog'))
+	.filter(
+		(post) =>
+			!STARTER_SLUGS.has(post.id.replace(/\.(md|mdx)$/i, '')) &&
+			!post.data.title.toLowerCase().includes('markdown style guide')
+	)
+	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+	.map((post) => ({
+		...post,
+		tag: getPostTag(post),
+	}));
+
+const tagCounts = posts.reduce<Record<string, number>>((acc, post) => {
+	acc[post.tag] = (acc[post.tag] || 0) + 1;
+	return acc;
+}, {});
+
+const tags = Object.entries(tagCounts)
+	.sort((a, b) => b[1] - a[1])
+	.map(([name, count]) => ({ name, count }));
 ---
 
 <!doctype html>
 <html lang="en">
 	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+		<BaseHead title={`Blog | ${SITE_TITLE}`} description={SITE_DESCRIPTION} />
 		<style>
 			main {
-				width: 960px;
+				width: 1020px;
+				max-width: calc(100% - 2rem);
+				margin: 0 auto;
+				padding: 2.5rem 1rem 4rem;
 			}
-			ul {
+			.page-header {
+				margin-bottom: 2rem;
+			}
+			.page-header h1 {
+				font-size: clamp(2rem, 4vw, 2.5rem);
+				margin: 0 0 0.5rem;
+				color: #0f172a;
+			}
+			.page-header p {
+				color: #475569;
+				font-size: 1.05rem;
+				margin: 0;
+			}
+
+			/* Controls */
+			.controls {
+				background: #f8fafc;
+				border: 1px solid #e2e8f0;
+				border-radius: 14px;
+				padding: 1.25rem;
+				margin-bottom: 1.5rem;
+			}
+			.search-row {
 				display: flex;
 				flex-wrap: wrap;
-				gap: 2rem;
-				list-style-type: none;
-				margin: 0;
-				padding: 0;
-			}
-			ul li {
-				width: calc(50% - 1rem);
-			}
-			ul li * {
-				text-decoration: none;
-				transition: 0.2s ease;
-			}
-			ul li:first-child {
-				width: 100%;
+				gap: 0.75rem;
+				align-items: center;
 				margin-bottom: 1rem;
+			}
+			.search-input {
+				flex: 1;
+				min-width: 240px;
+				padding: 0.7rem 1rem;
+				border: 1px solid #cbd5e1;
+				border-radius: 8px;
+				font-size: 0.95rem;
+				background: #ffffff;
+				color: #0f172a;
+				outline: none;
+				transition: border-color 0.15s ease, box-shadow 0.15s ease;
+			}
+			.search-input:focus {
+				border-color: #2563eb;
+				box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+			}
+			.post-count {
+				font-size: 0.88rem;
+				font-weight: 600;
+				color: #64748b;
+				white-space: nowrap;
+			}
+			.filter-pills {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.5rem;
+			}
+			.pill {
+				border: 1px solid #cbd5e1;
+				background: #ffffff;
+				color: #334155;
+				border-radius: 999px;
+				padding: 0.35rem 0.85rem;
+				font-size: 0.82rem;
+				font-weight: 600;
+				cursor: pointer;
+				transition: all 0.15s ease;
+			}
+			.pill:hover {
+				border-color: #93c5fd;
+				color: #1d4ed8;
+			}
+			.pill.active {
+				background: #1d4ed8;
+				border-color: #1d4ed8;
+				color: #ffffff;
+			}
+			.pill-count {
+				opacity: 0.75;
+				font-weight: 500;
+				margin-left: 0.25rem;
+			}
+
+			/* Posts Grid */
+			.posts-grid {
+				display: grid;
+				grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+				gap: 1.25rem;
+			}
+			.post-card {
+				display: flex;
+				flex-direction: column;
+				justify-content: space-between;
+				padding: 1.4rem;
+				border-radius: 14px;
+				border: 1px solid #e2e8f0;
+				border-top: 3px solid #2563eb;
+				background: #ffffff;
+				text-decoration: none;
+				box-shadow: 0 4px 12px -6px rgba(15, 23, 42, 0.06);
+				transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+			}
+			.post-card:hover {
+				transform: translateY(-3px);
+				border-color: #93c5fd;
+				border-top-color: #1d4ed8;
+				box-shadow: 0 16px 30px -14px rgba(37, 99, 235, 0.18);
+			}
+			.post-card.hidden {
+				display: none;
+			}
+			.post-top {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				gap: 0.5rem;
+				margin-bottom: 0.85rem;
+			}
+			.post-tag {
+				display: inline-block;
+				padding: 0.22rem 0.65rem;
+				border-radius: 999px;
+				background: #eff6ff;
+				color: #1d4ed8;
+				font-size: 0.72rem;
+				font-weight: 600;
+				letter-spacing: 0.02em;
+			}
+			.post-date {
+				font-size: 0.8rem;
+				color: #64748b;
+			}
+			.post-card h2 {
+				font-size: 1.08rem;
+				line-height: 1.38;
+				color: #0f172a;
+				margin: 0 0 0.55rem;
+			}
+			.post-excerpt {
+				font-size: 0.88rem;
+				line-height: 1.5;
+				color: #475569;
+				margin: 0 0 1rem;
+				display: -webkit-box;
+				-webkit-line-clamp: 2;
+				-webkit-box-orient: vertical;
+				overflow: hidden;
+			}
+			.post-cta {
+				font-size: 0.85rem;
+				font-weight: 600;
+				color: #2563eb;
+				margin-top: auto;
+			}
+
+			.empty-state {
+				display: none;
 				text-align: center;
+				padding: 3rem 1.5rem;
+				color: #64748b;
+				background: #f8fafc;
+				border: 1px dashed #cbd5e1;
+				border-radius: 14px;
 			}
-			ul li:first-child img {
-				width: 100%;
-			}
-			ul li:first-child .title {
-				font-size: 2.369rem;
-			}
-			ul li img {
-				margin-bottom: 0.5rem;
-				border-radius: 12px;
-			}
-			ul li a {
+			.empty-state.visible {
 				display: block;
-			}
-			.title {
-				margin: 0;
-				color: rgb(var(--black));
-				line-height: 1;
-			}
-			.date {
-				margin: 0;
-				color: rgb(var(--gray));
-			}
-			ul li a:hover h4,
-			ul li a:hover .date {
-				color: rgb(var(--accent));
-			}
-			ul a:hover img {
-				box-shadow: var(--box-shadow);
-			}
-			@media (max-width: 720px) {
-				ul {
-					gap: 0.5em;
-				}
-				ul li {
-					width: 100%;
-					text-align: center;
-				}
-				ul li:first-child {
-					margin-bottom: 0;
-				}
-				ul li:first-child .title {
-					font-size: 1.563em;
-				}
 			}
 		</style>
 	</head>
 	<body>
 		<Header />
 		<main>
-			<section>
-				<ul>
-					{posts.map((post) => (
-						<li>
-							<a href={post.data.permalink || `/blog/${post.id}/`}>
-								{post.data.heroImage && (
-									<Image width={720} height={360} src={post.data.heroImage} alt="" />
-								)}
-								<h4 class="title">{post.data.title}</h4>
-								<p class="date">
-									<FormattedDate date={post.data.pubDate} />
-								</p>
-							</a>
-						</li>
+			<div class="page-header">
+				<h1>All Articles</h1>
+				<p>
+					Practical guides, scripts, and architectural notes across AI Agents,
+					Azure, Power Platform, SharePoint, and Microsoft 365.
+				</p>
+			</div>
+
+			<section class="controls">
+				<div class="search-row">
+					<input
+						type="search"
+						id="search-input"
+						class="search-input"
+						placeholder="Search articles by title, topic, or keyword..."
+						aria-label="Search articles"
+					/>
+					<span class="post-count" id="post-count">
+						Showing {posts.length} of {posts.length} articles
+					</span>
+				</div>
+				<div class="filter-pills" id="filter-pills">
+					<button type="button" class="pill active" data-tag="all">
+						All <span class="pill-count">({posts.length})</span>
+					</button>
+					{tags.map((t) => (
+						<button type="button" class="pill" data-tag={t.name}>
+							{t.name} <span class="pill-count">({t.count})</span>
+						</button>
 					))}
-				</ul>
+				</div>
 			</section>
+
+			<section class="posts-grid" id="posts-grid">
+				{posts.map((post) => (
+					<a
+						href={post.data.permalink || `/blog/${post.id}/`}
+						class="post-card"
+						data-tag={post.tag}
+						data-search={`${post.data.title} ${post.data.description || ''} ${post.tag}`.toLowerCase()}
+					>
+						<div>
+							<div class="post-top">
+								<span class="post-tag">{post.tag}</span>
+								<span class="post-date">
+									<FormattedDate date={post.data.pubDate} />
+								</span>
+							</div>
+							<h2>{post.data.title}</h2>
+							{post.data.description && (
+								<p class="post-excerpt">{post.data.description}</p>
+							)}
+						</div>
+						<span class="post-cta">Read article &rarr;</span>
+					</a>
+				))}
+			</section>
+
+			<div class="empty-state" id="empty-state">
+				No articles match your search. Try clearing the filter or using a different keyword.
+			</div>
 		</main>
 		<Footer />
+
+		<script>
+			const searchInput = document.getElementById('search-input') as HTMLInputElement;
+			const pills = document.querySelectorAll<HTMLButtonElement>('.pill');
+			const cards = document.querySelectorAll<HTMLAnchorElement>('.post-card');
+			const countEl = document.getElementById('post-count');
+			const emptyEl = document.getElementById('empty-state');
+
+			let activeTag = 'all';
+			const total = cards.length;
+
+			function applyFilters() {
+				const query = (searchInput?.value || '').trim().toLowerCase();
+				let visible = 0;
+
+				cards.forEach((card) => {
+					const tag = card.dataset.tag || '';
+					const haystack = card.dataset.search || '';
+					const matchesTag = activeTag === 'all' || tag === activeTag;
+					const matchesQuery = !query || haystack.includes(query);
+
+					if (matchesTag && matchesQuery) {
+						card.classList.remove('hidden');
+						visible++;
+					} else {
+						card.classList.add('hidden');
+					}
+				});
+
+				if (countEl) {
+					countEl.textContent = `Showing ${visible} of ${total} articles`;
+				}
+				if (emptyEl) {
+					emptyEl.classList.toggle('visible', visible === 0);
+				}
+			}
+
+			searchInput?.addEventListener('input', applyFilters);
+
+			pills.forEach((pill) => {
+				pill.addEventListener('click', () => {
+					pills.forEach((p) => p.classList.remove('active'));
+					pill.classList.add('active');
+					activeTag = pill.dataset.tag || 'all';
+					applyFilters();
+				});
+			});
+		</script>
 	</body>
 </html>
