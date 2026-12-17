@@ -17,7 +17,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
       - name: Install, build, and upload site
-        uses: withastro/action@v3
+        uses: withastro/action@v3with:
+          node-version: 22
 
   deploy:
     needs: build
