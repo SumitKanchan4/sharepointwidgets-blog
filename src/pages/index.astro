@@ -8,7 +8,7 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 
 const recentPosts = (await getCollection('blog'))
 	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-	.slice(0, 5);
+	.slice(0, 6);
 ---
 
 <!doctype html>
@@ -16,34 +16,160 @@ const recentPosts = (await getCollection('blog'))
 	<head>
 		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
 		<style>
+			main {
+				width: 960px;
+				max-width: calc(100% - 2rem);
+				margin: 0 auto;
+				padding: 3rem 1rem 4rem;
+			}
 			.hero {
-				margin-bottom: 2.5rem;
+				padding: 3rem 2.5rem;
+				border-radius: 16px;
+				background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #1d4ed8 100%);
+				color: #f8fafc;
+				margin-bottom: 3rem;
+				box-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.25);
+			}
+			.hero-badge {
+				display: inline-block;
+				padding: 0.3rem 0.8rem;
+				border-radius: 999px;
+				background: rgba(255, 255, 255, 0.14);
+				color: #bfdbfe;
+				font-size: 0.8rem;
+				font-weight: 600;
+				letter-spacing: 0.04em;
+				text-transform: uppercase;
+				margin-bottom: 1rem;
 			}
 			.hero h1 {
-				margin-bottom: 0.5rem;
+				color: #ffffff;
+				font-size: clamp(2rem, 4vw, 2.85rem);
+				line-height: 1.15;
+				margin: 0 0 1rem;
 			}
-			.post-list {
-				list-style: none;
-				padding: 0;
-				margin: 1rem 0 2rem;
+			.hero p {
+				color: #cbd5e1;
+				font-size: 1.1rem;
+				max-width: 650px;
+				line-height: 1.6;
+				margin: 0 0 1.75rem;
 			}
-			.post-list li {
-				margin-bottom: 1rem;
-				padding-bottom: 1rem;
-				border-bottom: 1px solid rgb(var(--gray-light));
+			.hero-actions {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.85rem;
 			}
-			.post-list a {
-				text-decoration: none;
+			.btn {
+				display: inline-flex;
+				align-items: center;
+				padding: 0.7rem 1.35rem;
+				border-radius: 8px;
 				font-weight: 600;
-				color: rgb(var(--black));
+				font-size: 0.95rem;
+				text-decoration: none;
+				transition: transform 0.15s ease, opacity 0.15s ease;
 			}
-			.post-list a:hover {
-				color: rgb(var(--accent));
+			.btn:hover {
+				transform: translateY(-1px);
+				opacity: 0.94;
 			}
-			.post-date {
-				display: block;
-				font-size: 0.9rem;
-				color: rgb(var(--gray));
+			.btn-primary {
+				background: #ffffff;
+				color: #0f172a;
+			}
+			.btn-secondary {
+				background: rgba(255, 255, 255, 0.12);
+				color: #ffffff;
+				border: 1px solid rgba(255, 255, 255, 0.25);
+			}
+
+			.section-header {
+				display: flex;
+				justify-content: space-between;
+				align-items: baseline;
+				margin-bottom: 1.25rem;
+				border-bottom: 1px solid #e2e8f0;
+				padding-bottom: 0.5rem;
+			}
+			.section-header h2 {
+				font-size: 1.5rem;
+				margin: 0;
+				color: #0f172a;
+			}
+			.section-header a {
+				font-size: 0.92rem;
+				font-weight: 600;
+				text-decoration: none;
+				color: #2563eb;
+			}
+
+			.grid {
+				display: grid;
+				grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+				gap: 1.25rem;
+				margin-bottom: 3rem;
+			}
+			.card {
+				padding: 1.35rem;
+				border-radius: 12px;
+				border: 1px solid #e2e8f0;
+				background: #ffffff;
+				transition: box-shadow 0.2s ease, border-color 0.2s ease;
+			}
+			.card:hover {
+				border-color: #93c5fd;
+				box-shadow: 0 10px 24px -10px rgba(37, 99, 235, 0.15);
+			}
+			.card h3 {
+				font-size: 1.08rem;
+				margin: 0 0 0.5rem;
+				color: #0f172a;
+			}
+			.card p {
+				font-size: 0.92rem;
+				line-height: 1.55;
+				color: #475569;
+				margin: 0;
+			}
+
+			.posts-grid {
+				display: grid;
+				grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+				gap: 1.25rem;
+				margin-bottom: 3rem;
+			}
+			.post-card {
+				display: flex;
+				flex-direction: column;
+				justify-content: space-between;
+				padding: 1.35rem;
+				border-radius: 12px;
+				border: 1px solid #e2e8f0;
+				background: #ffffff;
+				text-decoration: none;
+				transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+			}
+			.post-card:hover {
+				transform: translateY(-2px);
+				border-color: #2563eb;
+				box-shadow: 0 12px 24px -12px rgba(15, 23, 42, 0.14);
+			}
+			.post-card h3 {
+				font-size: 1.05rem;
+				line-height: 1.4;
+				color: #0f172a;
+				margin: 0 0 0.6rem;
+			}
+			.post-meta {
+				font-size: 0.85rem;
+				color: #64748b;
+			}
+
+			@media (max-width: 640px) {
+				.hero {
+					padding: 2rem 1.5rem;
+				}
 			}
 		</style>
 	</head>
@@ -51,29 +177,88 @@ const recentPosts = (await getCollection('blog'))
 		<Header />
 		<main>
 			<section class="hero">
-				<h1>Welcome to SharePoint Widgets</h1>
+				<span class="hero-badge">AI Architecture &amp; Microsoft Cloud</span>
+				<h1>Building Intelligent Systems from SharePoint to Agentic AI</h1>
 				<p>
-					Real-world solutions, scripts, and architectural patterns across
-					<strong>SharePoint</strong>, <strong>Power Platform</strong>,
-					<strong>Azure</strong>, and <strong>AI Agents</strong>.
+					Practical guides, architecture notes, and open-source tools covering
+					Agentic AI, Copilot Studio, Azure, Power Platform, Microsoft 365, and
+					local-first engineering.
 				</p>
+				<div class="hero-actions">
+					<a href="/blog" class="btn btn-primary">Explore All Articles</a>
+					<a href="/about" class="btn btn-secondary">About Sumit</a>
+					<a href="https://github.com/SumitKanchan4" target="_blank" rel="noopener" class="btn btn-secondary">GitHub Repos</a>
+				</div>
 			</section>
 
-			<section>
+			<div class="section-header">
+				<h2>Core Focus Areas</h2>
+			</div>
+			<section class="grid">
+				<div class="card">
+					<h3>Agentic AI &amp; Copilots</h3>
+					<p>
+						Enterprise AI Business Solutions with Microsoft 365 Copilot, Copilot
+						Studio, GitHub Copilot, and multi-agent orchestration.
+					</p>
+				</div>
+				<div class="card">
+					<h3>Azure &amp; Cloud Architecture</h3>
+					<p>
+						Scalable APIs, serverless automation, identity patterns, and cloud
+						modernization across enterprise workloads.
+					</p>
+				</div>
+				<div class="card">
+					<h3>Power Platform &amp; M365</h3>
+					<p>
+						End-to-end automation across SharePoint, Power Automate, Power Apps,
+						and PowerShell governance tooling.
+					</p>
+				</div>
+				<div class="card">
+					<h3>Open Source &amp; Local-First</h3>
+					<p>
+						Privacy-focused desktop and mobile utilities built outside the cloud
+						stack, shared on GitHub.
+					</p>
+				</div>
+			</section>
+
+			<div class="section-header">
 				<h2>Recent Posts</h2>
-				<ul class="post-list">
-					{recentPosts.map((post) => (
-						<li>
-							<a href={post.data.permalink || `/blog/${post.id}/`}>
-								{post.data.title}
-							</a>
-							<span class="post-date">
-								<FormattedDate date={post.data.pubDate} />
-							</span>
-						</li>
-					))}
-				</ul>
-				<a href="/blog">View all posts &rarr;</a>
+				<a href="/blog">View all &rarr;</a>
+			</div>
+			<section class="posts-grid">
+				{recentPosts.map((post) => (
+					<a href={post.data.permalink || `/blog/${post.id}/`} class="post-card">
+						<h3>{post.data.title}</h3>
+						<span class="post-meta">
+							<FormattedDate date={post.data.pubDate} />
+						</span>
+					</a>
+				))}
+			</section>
+
+			<div class="section-header">
+				<h2>Open Source &amp; Projects</h2>
+				<a href="https://github.com/SumitKanchan4" target="_blank" rel="noopener">All on GitHub &rarr;</a>
+			</div>
+			<section class="grid">
+				<div class="card">
+					<h3>SecurePhotos</h3>
+					<p>
+						An offline, portable photo and memory manager designed to run
+						directly from an external drive across PCs with CPU and GPU support.
+					</p>
+				</div>
+				<div class="card">
+					<h3>SharePoint Widgets</h3>
+					<p>
+						A technical knowledge base of 69+ articles migrated from Blogger to
+						Astro and GitHub Pages with full legacy URL preservation.
+					</p>
+				</div>
 			</section>
 		</main>
 		<Footer />
