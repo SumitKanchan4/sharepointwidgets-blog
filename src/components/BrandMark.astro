@@ -1,0 +1,53 @@
+---
+interface Props {
+	class?: string;
+}
+
+const { class: className = 'h-7 w-7' } = Astro.props;
+---
+
+<svg
+	class={`sw-mark shrink-0 ${className}`}
+	viewBox="0 0 64 64"
+	fill="none"
+	xmlns="http://www.w3.org/2000/svg"
+	aria-hidden="true"
+>
+	<!-- W base double-line paths -->
+	<path
+		class="sw-stroke sw-w1"
+		d="M8 26L21 54L32 34L43 54L56 26"
+		stroke="currentColor"
+		stroke-width="3.2"
+		stroke-linecap="square"
+		stroke-linejoin="miter"
+	/>
+	<path
+		class="sw-stroke sw-w2"
+		d="M14 26L21 41L32 23L43 41L50 26"
+		stroke="currentColor"
+		stroke-width="2"
+		stroke-linecap="square"
+		stroke-linejoin="miter"
+	/>
+
+	<!-- S upper geometric path -->
+	<path
+		class="sw-stroke sw-s1"
+		d="M41 13C41 9.5 37.5 7 32 7C26.5 7 23 9.5 23 13C23 17 28 18.5 32 19.5C36 20.5 41 22 41 26C41 29.5 37.5 32 32 32C26.5 32 23 29.5 23 26"
+		stroke="currentColor"
+		stroke-width="3.2"
+		stroke-linecap="square"
+	/>
+
+	<!-- Amber accent diamond node -->
+	<rect
+		class="sw-node"
+		x="28.5"
+		y="30.5"
+		width="7"
+		height="7"
+		transform="rotate(45 32 34)"
+		fill="#F59E0B"
+	/>
+</svg>

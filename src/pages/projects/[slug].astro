@@ -1,0 +1,152 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseHead from '../../components/BaseHead.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import { SITE_TITLE } from '../../consts';
+
+export async function getStaticPaths() {
+	const projects = await getCollection('projects');
+	return projects.map((project) => ({
+		params: { slug: project.id },
+		props: { project },
+	}));
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+
+const coverSrc =
+	typeof project.data.coverImage === 'string'
+		? project.data.coverImage
+		: project.data.coverImage?.src;
+
+const statusStyles: Record<string, string> = {
+	Live: 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300',
+	Beta: 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-300',
+	'In Development':
+		'border-zinc-200 bg-zinc-100 text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300',
+	Archived:
+		'border-zinc-200 bg-zinc-50 text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-500',
+};
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead
+			title={`${project.data.name} | ${SITE_TITLE}`}
+			description={project.data.tagline}
+		/>
+	</head>
+	<body class="bg-[#faf9f6] text-zinc-900 dark:bg-[#0f1115] dark:text-zinc-100">
+		<Header />
+
+		<main class="mx-auto max-w-4xl px-5 py-12 sm:py-16">
+			<!-- Back link -->
+			<a
+				href="/projects/"
+				class="mb-8 inline-flex items-center gap-1.5 text-sm font-medium text-zinc-600 transition hover:text-amber-600 dark:text-zinc-400 dark:hover:text-amber-400"
+			>
+				&larr; All Projects
+			</a>
+
+			<!-- Hero Header -->
+			<header class="mb-8 border-b border-zinc-200 pb-8 dark:border-zinc-800">
+				<div class="mb-3 flex flex-wrap items-center gap-2.5">
+					<span
+						class={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${statusStyles[project.data.status] ?? statusStyles['In Development']}`}
+					>
+						{project.data.status}
+					</span>
+					{project.data.pricing && (
+						<span class="font-mono text-xs text-zinc-500 dark:text-zinc-400">
+							{project.data.pricing}
+						</span>
+					)}
+				</div>
+
+				<h1 class="text-3xl font-bold tracking-tight sm:text-4xl">
+					{project.data.name}
+				</h1>
+				<p class="mt-3 max-w-2xl text-base leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-lg">
+					{project.data.tagline}
+				</p>
+
+				<div class="mt-6 flex flex-wrap gap-3">
+					{project.data.repoUrl && (
+						<a
+							href={project.data.repoUrl}
+							target="_blank"
+							rel="noopener noreferrer"
+							class="inline-flex items-center rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
+						>
+							View on GitHub &rarr;
+						</a>
+					)}
+					{project.data.storeUrl && (
+						<a
+							href={project.data.storeUrl}
+							target="_blank"
+							rel="noopener noreferrer"
+							class="inline-flex items-center rounded-md border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-800 transition hover:border-amber-500 hover:text-amber-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-amber-400 dark:hover:text-amber-400"
+						>
+							Download &rarr;
+						</a>
+					)}
+				</div>
+			</header>
+
+			<!-- Cover Image -->
+			{coverSrc && (
+				<div class="mb-10 overflow-hidden rounded-lg border border-zinc-200 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900">
+					<img
+						src={coverSrc}
+						alt={`${project.data.name} main screenshot`}
+						class="w-full object-cover"
+					/>
+				</div>
+			)}
+
+			<!-- Tech Stack Chips -->
+			{project.data.stack && project.data.stack.length > 0 && (
+				<div class="mb-10 flex flex-wrap gap-2">
+					{project.data.stack.map((tech: string) => (
+						<span class="rounded-md border border-zinc-200 bg-white px-2.5 py-1 font-mono text-xs text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
+							{tech}
+						</span>
+					))}
+				</div>
+			)}
+
+			<!-- Markdown Body -->
+			<article class="prose max-w-none">
+				<Content />
+			</article>
+
+			<!-- Gallery Screenshots -->
+			{project.data.gallery && project.data.gallery.length > 0 && (
+				<section class="mt-14 border-t border-zinc-200 pt-10 dark:border-zinc-800">
+					<h2 class="mb-6 text-xl font-bold tracking-tight">Screenshots</h2>
+					<div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+						{project.data.gallery.map((item: { src: string; alt: string }) => (
+							<figure class="overflow-hidden rounded-lg border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900/60">
+								<img
+									src={item.src}
+									alt={item.alt}
+									loading="lazy"
+									class="w-full object-cover"
+								/>
+								<figcaption class="border-t border-zinc-100 px-3 py-2 text-xs text-zinc-600 dark:border-zinc-800 dark:text-zinc-400">
+									{item.alt}
+								</figcaption>
+							</figure>
+						))}
+					</div>
+				</section>
+			)}
+		</main>
+
+		<Footer />
+	</body>
+</html>

@@ -1,114 +1,88 @@
 ---
-import { SITE_TITLE } from "../consts";
-import HeaderLink from "./HeaderLink.astro";
+import BrandLogo from './BrandLogo.astro';
+
+const pathname = Astro.url.pathname;
+
+const navLinks = [
+	{ href: '/', label: 'Home', active: pathname === '/' },
+	{ href: '/blog/', label: 'Articles', active: pathname.startsWith('/blog') || /^\/\d{4}\/\d{2}\//.test(pathname) },
+	{ href: '/projects/', label: 'Projects', active: pathname.startsWith('/projects') },
+	{ href: '/about/', label: 'About', active: pathname.startsWith('/about') },
+];
 ---
 
-<header>
-	<nav>
-		<h2>
-			<a href="/">{SITE_TITLE}</a>
-		</h2>
-		<div class="internal-links">
-			<HeaderLink href="/">Home</HeaderLink>
-			<HeaderLink href="/blog">Blog</HeaderLink>
-			<HeaderLink href="/about">About</HeaderLink>
-		</div>
-		<div class="social-links">
-			<a
-				href="https://www.linkedin.com/in/sumitkanchan/"
-				target="_blank"
-				rel="noopener"
-			>
-				<span class="sr-only">Connect on LinkedIn</span>
-				<svg
-					viewBox="0 0 24 24"
-					aria-hidden="true"
-					width="24"
-					height="24"
-				>
-					<path
-						fill="currentColor"
-						d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"
-					/>
-				</svg>
-			</a>
-			<a
-				href="https://www.youtube.com/@sharepointwidgets7409"
-				target="_blank"
-				rel="noopener"
-			>
-				<span class="sr-only">Watch on YouTube</span>
-				<svg
-					viewBox="0 0 24 24"
-					aria-hidden="true"
-					width="24"
-					height="24"
-				>
-					<path
-						fill="currentColor"
-						d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.5A3.02 3.02 0 0 0 .5 6.19C0 8.07 0 12 0 12s0 3.93.5 5.81a3.02 3.02 0 0 0 2.12 2.14c1.88.5 9.38.5 9.38.5s7.5 0 9.38-.5a3.02 3.02 0 0 0 2.12-2.14C24 15.93 24 12 24 12s0-3.93-.5-5.81zM9.55 15.57V8.43L15.82 12l-6.27 3.57z"
-					/>
-				</svg>
-			</a>
-			<a
-				href="https://github.com/SumitKanchan4"
-				target="_blank"
-				rel="noopener"
-			>
-				<span class="sr-only">Go to Sumit's GitHub</span>
-				<svg
-					viewBox="0 0 16 16"
-					aria-hidden="true"
-					width="24"
-					height="24"
-				>
-					<path
-						fill="currentColor"
-						d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"
-					/>
-				</svg>
-			</a>
-		</div>
-	</nav>
-</header>
-<style>
-	header {
-		margin: 0;
-		padding: 0 1em;
-		background: white;
-		box-shadow: 0 2px 8px rgba(var(--black), 5%);
-	}
-	h2 {
-		margin: 0;
-		font-size: 1em;
-	}
+<header class="sticky top-0 z-40 border-b border-zinc-200 bg-[#faf9f6]/90 backdrop-blur-md dark:border-zinc-800 dark:bg-[#0f1115]/90">
+	<div class="mx-auto max-w-6xl px-5">
+		<div class="flex flex-col md:flex-row md:h-16 md:items-center md:justify-between">
+			<!-- Row 1 on mobile: Logo + Theme Toggle -->
+			<div class="flex h-14 items-center justify-between md:h-auto">
+				<BrandLogo />
 
-	h2 a,
-	h2 a.active {
-		text-decoration: none;
-	}
-	nav {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-	}
-	nav a {
-		padding: 1em 0.5em;
-		color: var(--black);
-		border-bottom: 4px solid transparent;
-		text-decoration: none;
-	}
-	nav a.active {
-		text-decoration: none;
-		border-bottom-color: var(--accent);
-	}
-	.social-links,
-	.social-links a {
-		display: flex;
-	}
-	@media (max-width: 720px) {
-		.social-links {
-			display: none;
-		}
-	}
-</style>
+				<!-- Mobile-only Theme Toggle -->
+				<button
+					type="button"
+					class="theme-toggle inline-flex h-9 w-9 items-center justify-center rounded-md border border-zinc-200 bg-white text-zinc-700 transition hover:border-amber-500 hover:text-amber-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-amber-400 dark:hover:text-amber-400 md:hidden"
+					aria-label="Toggle dark mode"
+					title="Toggle dark mode"
+				>
+					<svg class="hidden h-4 w-4 dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+						<circle cx="12" cy="12" r="4" />
+						<path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
+					</svg>
+					<svg class="block h-4 w-4 dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+						<path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+					</svg>
+				</button>
+			</div>
+
+			<!-- Row 2 on mobile / Center on desktop: Nav links -->
+			<nav
+				class="-mx-1 flex items-center gap-1 overflow-x-auto border-t border-zinc-200/70 py-2 dark:border-zinc-800/70 md:mx-0 md:gap-2 md:border-t-0 md:py-0"
+				aria-label="Primary"
+			>
+				{navLinks.map((link) => (
+					<a
+						href={link.href}
+						class={`relative whitespace-nowrap px-3 py-1.5 text-sm font-medium transition md:py-5 ${
+							link.active
+								? 'text-zinc-900 dark:text-zinc-100'
+								: 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
+						}`}
+					>
+						{link.label}
+						{link.active && (
+							<span class="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-amber-500" />
+						)}
+					</a>
+				))}
+			</nav>
+
+			<!-- Desktop-only Theme Toggle (and space for social icons if you keep them here) -->
+			<div class="hidden items-center gap-2 md:flex">
+				<button
+					type="button"
+					class="theme-toggle inline-flex h-9 w-9 items-center justify-center rounded-md border border-zinc-200 bg-white text-zinc-700 transition hover:border-amber-500 hover:text-amber-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-amber-400 dark:hover:text-amber-400"
+					aria-label="Toggle dark mode"
+					title="Toggle dark mode"
+				>
+					<svg class="hidden h-4 w-4 dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+						<circle cx="12" cy="12" r="4" />
+						<path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
+					</svg>
+					<svg class="block h-4 w-4 dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+						<path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+					</svg>
+				</button>
+			</div>
+		</div>
+	</div>
+</header>
+
+<script is:inline>
+	document.querySelectorAll('.theme-toggle').forEach((btn) => {
+		btn.addEventListener('click', () => {
+			const isDark = document.documentElement.classList.toggle('dark');
+			localStorage.setItem('theme', isDark ? 'dark' : 'light');
+		});
+	});
+</script>

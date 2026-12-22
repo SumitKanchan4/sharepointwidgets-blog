@@ -1,36 +1,49 @@
 ---
 import { getCollection } from "astro:content";
+import { Image } from "astro:assets";
 import BaseHead from "../components/BaseHead.astro";
-import Footer from "../components/Footer.astro";
-import FormattedDate from "../components/FormattedDate.astro";
 import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import BrandLogo from "../components/BrandLogo.astro";
 import { SITE_DESCRIPTION, SITE_TITLE } from "../consts";
-import { projects } from "../data/projects";
 
-const recentPosts = (await getCollection("blog"))
-	.filter(
-		(post) =>
-			!post.data.title.toLowerCase().includes("markdown style guide"),
-	)
+const featuredProjects = (await getCollection("projects"))
+	.filter((p) => p.data.featured)
+	.sort((a, b) => a.data.order - b.data.order)
+	.slice(0, 2);
+
+const latestPosts = (await getCollection("blog"))
 	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
 	.slice(0, 6);
 
-const statusClass: Record<string, string> = {
-	Live: "status-live",
-	"In Development": "status-dev",
-	Prototype: "status-proto",
+const getPostUrl = (post: (typeof latestPosts)[number]) => {
+	if (post.data.permalink) {
+		const clean = post.data.permalink
+			.replace(/^\/+/, "")
+			.replace(/\.html$/i, "")
+			.replace(/\/+$/, "");
+		return `/${clean}`;
+	}
+	return `/blog/${post.id}/`;
 };
 
-const getPostTag = (post: any) => {
-	if (post.data.categories && post.data.categories.length > 0) {
-		return post.data.categories[0];
-	}
-	const title = post.data.title.toLowerCase();
-	if (/\b(copilot|agent|llm|ai|openai)\b/.test(title)) return "AI & Agents";
-	if (/\b(azure|federated|entra|graph|oauth)\b/.test(title)) return "Azure";
-	if (/\b(power automate|power apps|power platform|flow)\b/.test(title))
-		return "Power Platform";
-	return "Microsoft 365";
+const getPostThumb = (post: (typeof latestPosts)[number]) => {
+	if (post.data.heroImage) return post.data.heroImage.src;
+	const body = post.body ?? "";
+	const mdMatch = body.match(/!\[[^\]]*\]\((https?:\/\/[^\s)]+)\)/);
+	if (mdMatch) return mdMatch[1];
+	const htmlMatch = body.match(/<img[^>]+src=["'](https?:\/\/[^"']+)["']/i);
+	if (htmlMatch) return htmlMatch[1];
+	return null;
+};
+
+const statusStyles: Record<string, string> = {
+	Live: "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300",
+	Beta: "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-300",
+	"In Development":
+		"border-zinc-200 bg-zinc-100 text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300",
+	Archived:
+		"border-zinc-200 bg-zinc-50 text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-500",
 };
 ---
 
@@ -38,529 +51,213 @@ const getPostTag = (post: any) => {
 <html lang="en">
 	<head>
 		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-		<style>
-			main {
-				width: 1020px;
-				max-width: calc(100% - 2rem);
-				margin: 0 auto;
-				padding: 2.5rem 1rem 4rem;
-			}
-			.hero {
-				padding: 3rem 2.5rem;
-				border-radius: 16px;
-				background: linear-gradient(
-					135deg,
-					#0f172a 0%,
-					#1e293b 58%,
-					#1d4ed8 100%
-				);
-				color: #f8fafc;
-				margin-bottom: 3.5rem;
-				box-shadow: 0 20px 40px -18px rgba(15, 23, 42, 0.35);
-			}
-			.hero-badge {
-				display: inline-block;
-				padding: 0.3rem 0.85rem;
-				border-radius: 999px;
-				background: rgba(255, 255, 255, 0.14);
-				color: #bfdbfe;
-				font-size: 0.78rem;
-				font-weight: 600;
-				letter-spacing: 0.05em;
-				text-transform: uppercase;
-				margin-bottom: 1rem;
-			}
-			.hero h1 {
-				color: #ffffff;
-				font-size: clamp(2rem, 4vw, 2.75rem);
-				line-height: 1.15;
-				margin: 0 0 1rem;
-			}
-			.hero p {
-				color: #cbd5e1;
-				font-size: 1.08rem;
-				max-width: 640px;
-				line-height: 1.65;
-				margin: 0 0 1.75rem;
-			}
-			.hero-actions {
-				display: flex;
-				flex-wrap: wrap;
-				gap: 0.85rem;
-			}
-			.btn {
-				display: inline-flex;
-				align-items: center;
-				padding: 0.7rem 1.35rem;
-				border-radius: 8px;
-				font-weight: 600;
-				font-size: 0.95rem;
-				text-decoration: none;
-				transition:
-					transform 0.15s ease,
-					opacity 0.15s ease;
-			}
-			.btn:hover {
-				transform: translateY(-1px);
-				opacity: 0.94;
-			}
-			.btn-primary {
-				background: #ffffff;
-				color: #0f172a;
-			}
-			.btn-secondary {
-				background: rgba(255, 255, 255, 0.12);
-				color: #ffffff;
-				border: 1px solid rgba(255, 255, 255, 0.25);
-			}
-
-			.section-header {
-				display: flex;
-				justify-content: space-between;
-				align-items: baseline;
-				margin-bottom: 1.5rem;
-				border-bottom: 1px solid #e2e8f0;
-				padding-bottom: 0.6rem;
-			}
-			.section-header h2 {
-				font-size: 1.45rem;
-				margin: 0;
-				color: #0f172a;
-				letter-spacing: -0.01em;
-			}
-			.section-header a {
-				font-size: 0.92rem;
-				font-weight: 600;
-				text-decoration: none;
-				color: #2563eb;
-			}
-			.section-header a:hover {
-				text-decoration: underline;
-			}
-
-			/* Core Focus Cards */
-			.focus-grid {
-				display: grid;
-				grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-				gap: 1.25rem;
-				margin-bottom: 3.5rem;
-			}
-			.focus-card {
-				padding: 1.5rem;
-				border-radius: 14px;
-				border: 1px solid #e2e8f0;
-				background: #f8fafc;
-				transition:
-					transform 0.18s ease,
-					box-shadow 0.18s ease,
-					border-color 0.18s ease,
-					background 0.18s ease;
-			}
-			.focus-card:hover {
-				transform: translateY(-3px);
-				background: #ffffff;
-				border-color: #cbd5e1;
-				box-shadow: 0 14px 28px -14px rgba(15, 23, 42, 0.16);
-			}
-			.icon-box {
-				width: 42px;
-				height: 42px;
-				border-radius: 10px;
-				display: inline-flex;
-				align-items: center;
-				justify-content: center;
-				margin-bottom: 1rem;
-			}
-			.icon-ai {
-				background: #dbeafe;
-				color: #1d4ed8;
-			}
-			.icon-azure {
-				background: #e0f2fe;
-				color: #0369a1;
-			}
-			.icon-power {
-				background: #ede9fe;
-				color: #6d28d9;
-			}
-			.icon-oss {
-				background: #dcfce7;
-				color: #15803d;
-			}
-			.focus-card h3 {
-				font-size: 1.05rem;
-				margin: 0 0 0.5rem;
-				color: #0f172a;
-			}
-			.focus-card p {
-				font-size: 0.9rem;
-				line-height: 1.55;
-				color: #475569;
-				margin: 0;
-			}
-
-			/* Recent Posts Cards */
-			.posts-grid {
-				display: grid;
-				grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-				gap: 1.25rem;
-				margin-bottom: 3.5rem;
-			}
-			.post-card {
-				display: flex;
-				flex-direction: column;
-				justify-content: space-between;
-				padding: 1.45rem;
-				border-radius: 14px;
-				border: 1px solid #e2e8f0;
-				border-top: 3px solid #2563eb;
-				background: #ffffff;
-				text-decoration: none;
-				box-shadow: 0 4px 12px -6px rgba(15, 23, 42, 0.06);
-				transition:
-					transform 0.18s ease,
-					box-shadow 0.18s ease,
-					border-color 0.18s ease;
-			}
-			.post-card:hover {
-				transform: translateY(-3px);
-				border-color: #93c5fd;
-				border-top-color: #1d4ed8;
-				box-shadow: 0 16px 30px -14px rgba(37, 99, 235, 0.18);
-			}
-			.post-top {
-				display: flex;
-				justify-content: space-between;
-				align-items: center;
-				gap: 0.5rem;
-				margin-bottom: 0.85rem;
-			}
-			.post-tag {
-				display: inline-block;
-				padding: 0.22rem 0.65rem;
-				border-radius: 999px;
-				background: #eff6ff;
-				color: #1d4ed8;
-				font-size: 0.72rem;
-				font-weight: 600;
-				letter-spacing: 0.02em;
-			}
-			.post-date {
-				font-size: 0.8rem;
-				color: #64748b;
-			}
-			.post-card h3 {
-				font-size: 1.08rem;
-				line-height: 1.38;
-				color: #0f172a;
-				margin: 0 0 0.55rem;
-			}
-			.post-excerpt {
-				font-size: 0.88rem;
-				line-height: 1.5;
-				color: #475569;
-				margin: 0 0 1rem;
-				display: -webkit-box;
-				-webkit-line-clamp: 2;
-				-webkit-box-orient: vertical;
-				overflow: hidden;
-			}
-			.post-cta {
-				font-size: 0.85rem;
-				font-weight: 600;
-				color: #2563eb;
-				margin-top: auto;
-			}
-
-			/* Projects Grid */
-			/* Projects Grid */
-			.projects-grid {
-				display: grid;
-				grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-				gap: 1.25rem;
-			}
-			.project-card {
-				display: flex;
-				flex-direction: column;
-				justify-content: space-between;
-				padding: 1.45rem;
-				border-radius: 14px;
-				border: 1px solid #e2e8f0;
-				background: #f8fafc;
-				text-decoration: none;
-				color: inherit;
-				transition:
-					transform 0.18s ease,
-					box-shadow 0.18s ease,
-					background 0.18s ease,
-					border-color 0.18s ease;
-			}
-			.project-card.featured {
-				background: #ffffff;
-				border-color: #bfdbfe;
-				box-shadow: 0 6px 18px -10px rgba(37, 99, 235, 0.16);
-			}
-			.project-card:hover {
-				transform: translateY(-3px);
-				background: #ffffff;
-				border-color: #2563eb;
-				box-shadow: 0 14px 28px -14px rgba(15, 23, 42, 0.16);
-			}
-			.project-top {
-				display: flex;
-				justify-content: space-between;
-				align-items: center;
-				gap: 0.5rem;
-				margin-bottom: 0.75rem;
-			}
-			.project-card h3 {
-				margin: 0;
-				font-size: 1.08rem;
-				color: #0f172a;
-			}
-			.status-pill {
-				font-size: 0.7rem;
-				font-weight: 700;
-				padding: 0.2rem 0.6rem;
-				border-radius: 999px;
-				text-transform: uppercase;
-				letter-spacing: 0.03em;
-				white-space: nowrap;
-			}
-			.status-live {
-				background: #dcfce7;
-				color: #166534;
-			}
-			.status-dev {
-				background: #dbeafe;
-				color: #1e40af;
-			}
-			.status-proto {
-				background: #fef3c7;
-				color: #92400e;
-			}
-			.project-card p {
-				margin: 0 0 1rem;
-				font-size: 0.89rem;
-				line-height: 1.55;
-				color: #475569;
-			}
-			.project-tags {
-				display: flex;
-				flex-wrap: wrap;
-				gap: 0.4rem;
-				margin-top: auto;
-			}
-			.project-tag {
-				font-size: 0.72rem;
-				font-weight: 600;
-				color: #334155;
-				background: #e2e8f0;
-				padding: 0.18rem 0.55rem;
-				border-radius: 6px;
-			}
-
-			@media (max-width: 640px) {
-				.hero {
-					padding: 2rem 1.5rem;
-				}
-			}
-		</style>
 	</head>
-	<body>
+	<body class="bg-[#faf9f6] text-zinc-900 dark:bg-[#0f1115] dark:text-zinc-100">
 		<Header />
-		<main>
-			<section class="hero">
-				<span class="hero-badge">
-					AI Architecture &amp; Microsoft Cloud
-				</span>
-				<h1>
-					Building Intelligent Systems from SharePoint to Agentic AI
-				</h1>
-				<p>
-					Practical guides, architecture notes, and open-source tools
-					covering Agentic AI, Copilot Studio, Azure, Power Platform,
-					Microsoft 365, and local-first engineering.
+
+		<main class="mx-auto max-w-6xl px-5 py-14 sm:py-20">
+			<!-- Hero -->
+			<section class="border-b border-zinc-200 pb-14 dark:border-zinc-800">
+				<p class="mb-3 text-xs font-semibold uppercase tracking-widest text-amber-600 dark:text-amber-400">
+					Sumit Kanchan · Architect AI
 				</p>
-				<div class="hero-actions">
-					<a href="/blog" class="btn btn-primary">
-						Explore All Articles
-					</a>
-					<a href="/about" class="btn btn-secondary">
-						About Sumit
+				<h1 class="max-w-3xl text-3xl font-bold tracking-tight sm:text-5xl sm:leading-[1.12]">
+					Enterprise AI architecture, M365 patterns, and privacy-first
+					software.
+				</h1>
+				<p class="mt-5 max-w-2xl text-base leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-lg">
+					Notes from building Agentic AI, Copilot Studio, and
+					SharePoint systems—alongside independent Android and desktop
+					utilities crafted for offline speed.
+				</p>
+				<div class="mt-8 flex flex-wrap gap-3">
+					<a
+						href="/projects/"
+						class="inline-flex items-center rounded-md bg-zinc-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
+					>
+						Explore Projects
 					</a>
 					<a
-						href="https://github.com/SumitKanchan4"
-						target="_blank"
-						rel="noopener"
-						class="btn btn-secondary"
+						href="/blog/"
+						class="inline-flex items-center rounded-md border border-zinc-300 bg-white px-4 py-2.5 text-sm font-medium text-zinc-800 transition hover:border-zinc-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-zinc-500"
 					>
-						GitHub Repos
+						Read Articles
 					</a>
 				</div>
 			</section>
 
-			<div class="section-header">
-				<h2>Core Focus Areas</h2>
-			</div>
-			<section class="focus-grid">
-				<div class="focus-card">
-					<div class="icon-box icon-ai">
-						<svg
-							width="22"
-							height="22"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="2"
-							stroke-linecap="round"
-							stroke-linejoin="round"
-						>
-							<path d="M12 2a4 4 0 0 1 4 4v2h2a2 2 0 0 1 2 2v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-6a2 2 0 0 1 2-2h2V6a4 4 0 0 1 4-4z" />
-							<circle cx="9" cy="13" r="1" />
-							<circle cx="15" cy="13" r="1" />
-						</svg>
-					</div>
-					<h3>Agentic AI &amp; Copilots</h3>
-					<p>
-						Enterprise AI Business Solutions with Microsoft 365
-						Copilot, Copilot Studio, GitHub Copilot, and multi-agent
-						orchestration.
-					</p>
-				</div>
-				<div class="focus-card">
-					<div class="icon-box icon-azure">
-						<svg
-							width="22"
-							height="22"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="2"
-							stroke-linecap="round"
-							stroke-linejoin="round"
-						>
-							<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
-						</svg>
-					</div>
-					<h3>Azure &amp; Cloud Architecture</h3>
-					<p>
-						Scalable APIs, serverless automation, identity patterns,
-						and cloud modernization across enterprise workloads.
-					</p>
-				</div>
-				<div class="focus-card">
-					<div class="icon-box icon-power">
-						<svg
-							width="22"
-							height="22"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="2"
-							stroke-linecap="round"
-							stroke-linejoin="round"
-						>
-							<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
-						</svg>
-					</div>
-					<h3>Power Platform &amp; M365</h3>
-					<p>
-						End-to-end automation across SharePoint, Power Automate,
-						Power Apps, and PowerShell governance tooling.
-					</p>
-				</div>
-				<div class="focus-card">
-					<div class="icon-box icon-oss">
-						<svg
-							width="22"
-							height="22"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="2"
-							stroke-linecap="round"
-							stroke-linejoin="round"
-						>
-							<polyline points="16 18 22 12 16 6" />
-							<polyline points="8 6 2 12 8 18" />
-						</svg>
-					</div>
-					<h3>Open Source &amp; Local-First</h3>
-					<p>
-						Privacy-focused desktop and mobile utilities built
-						outside the cloud stack, shared publicly on GitHub.
-					</p>
-				</div>
-			</section>
-
-			<div class="section-header">
-				<h2>Recent Posts</h2>
-				<a href="/blog">View all &rarr;</a>
-			</div>
-			<section class="posts-grid">
-				{recentPosts.map((post) => (
-					<a
-						href={post.data.permalink || `/blog/${post.id}/`}
-						class="post-card"
-					>
+			<!-- Featured Projects -->
+			{featuredProjects.length > 0 && (
+				<section class="border-b border-zinc-200 py-14 dark:border-zinc-800">
+					<div class="mb-8 flex items-end justify-between gap-4">
 						<div>
-							<div class="post-top">
-								<span class="post-tag">{getPostTag(post)}</span>
-								<span class="post-date">
-									<FormattedDate date={post.data.pubDate} />
-								</span>
-							</div>
-							<h3>{post.data.title}</h3>
-							{post.data.description && (
-								<p class="post-excerpt">
-									{post.data.description}
-								</p>
-							)}
+							<p class="text-xs font-semibold uppercase tracking-widest text-zinc-500 dark:text-zinc-400">
+								Selected Builds
+							</p>
+							<h2 class="mt-1 text-2xl font-bold tracking-tight">
+								Featured Projects
+							</h2>
 						</div>
-						<span class="post-cta">Read article &rarr;</span>
-					</a>
-				))}
-			</section>
+						<a
+							href="/projects/"
+							class="text-sm font-medium text-zinc-700 transition hover:text-amber-600 dark:text-zinc-300 dark:hover:text-amber-400"
+						>
+							View all &rarr;
+						</a>
+					</div>
 
-			<div class="section-header">
-				<h2>Open Source &amp; Projects</h2>
-				<a
-					href="https://github.com/SumitKanchan4"
-					target="_blank"
-					rel="noopener"
-				>
-					All on GitHub &rarr;
-				</a>
-			</div>
-			<section class="projects-grid">
-				{projects.map((project) => (
+					<div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+						{featuredProjects.map((project) => (
+							<a
+								href={`/projects/${project.id}/`}
+								class="group flex flex-col overflow-hidden rounded-lg border border-zinc-200 bg-white transition hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:border-zinc-600"
+							>
+								<div class="relative aspect-[16/10] w-full overflow-hidden border-b border-zinc-200 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900">
+									{project.data.coverImage ? (
+										<img
+											src={project.data.coverImage}
+											alt={`${project.data.name} preview`}
+											class="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]"
+										/>
+									) : (
+										<div class="flex h-full w-full items-center justify-center bg-[linear-gradient(to_right,#e4e4e7_1px,transparent_1px),linear-gradient(to_bottom,#e4e4e7_1px,transparent_1px)] bg-[size:24px_24px] dark:bg-[linear-gradient(to_right,#27272a_1px,transparent_1px),linear-gradient(to_bottom,#27272a_1px,transparent_1px)]">
+											<span class="rounded border border-zinc-300 bg-[#faf9f6] px-3 py-1.5 font-mono text-xs text-zinc-600 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-400">
+												{project.data.name}
+											</span>
+										</div>
+									)}
+								</div>
+								<div class="flex flex-1 flex-col p-5">
+									<div class="mb-2 flex items-center justify-between gap-2">
+										<h3 class="text-lg font-semibold tracking-tight group-hover:text-amber-600 dark:group-hover:text-amber-400">
+											{project.data.name}
+										</h3>
+										<span
+											class={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${statusStyles[project.data.status] ?? statusStyles["In Development"]}`}
+										>
+											{project.data.status}
+										</span>
+									</div>
+									<p class="text-sm text-zinc-600 dark:text-zinc-400">
+										{project.data.tagline}
+									</p>
+								</div>
+							</a>
+						))}
+					</div>
+				</section>
+			)}
+
+			<!-- Latest Writing (Thumbnail-first) -->
+			<section class="py-14">
+				<div class="mb-8 flex items-end justify-between gap-4">
+					<div>
+						<p class="text-xs font-semibold uppercase tracking-widest text-zinc-500 dark:text-zinc-400">
+							Technical Archive
+						</p>
+						<h2 class="mt-1 text-2xl font-bold tracking-tight">
+							Latest Writing
+						</h2>
+					</div>
 					<a
-						href={project.url}
-						target="_blank"
-						rel="noopener"
-						class={`project-card ${project.featured ? "featured" : ""}`}
+						href="/blog/"
+						class="text-sm font-medium text-zinc-700 transition hover:text-amber-600 dark:text-zinc-300 dark:hover:text-amber-400"
 					>
-						<div>
-							<div class="project-top">
-								<h3>{project.name}</h3>
-								<span
-									class={`status-pill ${statusClass[project.status]}`}
-								>
-									{project.status}
-								</span>
-							</div>
-							<p>{project.tagline}</p>
-						</div>
-						<div class="project-tags">
-							{project.tags.map((tag) => (
-								<span class="project-tag">{tag}</span>
-							))}
-						</div>
+						All articles &rarr;
 					</a>
-				))}
+				</div>
+
+				<div class="divide-y divide-zinc-200 border-y border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
+					{latestPosts.map((post) => {
+						const thumb = getPostThumb(post);
+						return (
+							<a
+								href={getPostUrl(post)}
+								class="group grid grid-cols-1 items-center gap-5 py-5 transition sm:grid-cols-[180px_1fr]"
+							>
+								<div class="relative aspect-[16/10] w-full overflow-hidden rounded-md border border-zinc-200 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900">
+									{thumb ? (
+										<img
+											src={thumb}
+											alt={post.data.title}
+											loading="lazy"
+											class="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+										/>
+									) : (
+										<div class="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-[radial-gradient(circle_at_top_right,rgba(245,158,11,0.12),transparent_60%),linear-gradient(to_right,#e4e4e7_1px,transparent_1px),linear-gradient(to_bottom,#e4e4e7_1px,transparent_1px)] bg-[size:100%_100%,16px_16px,16px_16px] dark:bg-[radial-gradient(circle_at_top_right,rgba(245,158,11,0.18),transparent_60%),linear-gradient(to_right,#27272a_1px,transparent_1px),linear-gradient(to_bottom,#27272a_1px,transparent_1px)]">
+											<svg
+												class="h-10 w-10 text-zinc-800 opacity-85 transition duration-300 group-hover:scale-105 group-hover:opacity-100 dark:text-zinc-200"
+												viewBox="0 0 64 64"
+												fill="none"
+												xmlns="http://www.w3.org/2000/svg"
+												aria-hidden="true"
+											>
+												<!-- W base double-line paths -->
+												<path
+													d="M8 26L21 54L32 34L43 54L56 26"
+													stroke="currentColor"
+													stroke-width="3.2"
+													stroke-linecap="square"
+													stroke-linejoin="miter"
+												/>
+												<path
+													d="M14 26L21 41L32 23L43 41L50 26"
+													stroke="currentColor"
+													stroke-width="2"
+													stroke-linecap="square"
+													stroke-linejoin="miter"
+												/>
+
+												<!-- S upper geometric path -->
+												<path
+													d="M41 13C41 9.5 37.5 7 32 7C26.5 7 23 9.5 23 13C23 17 28 18.5 32 19.5C36 20.5 41 22 41 26C41 29.5 37.5 32 32 32C26.5 32 23 29.5 23 26"
+													stroke="currentColor"
+													stroke-width="3.2"
+													stroke-linecap="square"
+												/>
+
+												<!-- Amber accent diamond node -->
+												<rect
+													x="28.5"
+													y="30.5"
+													width="7"
+													height="7"
+													transform="rotate(45 32 34)"
+													fill="#F59E0B"
+												/>
+											</svg>
+											<span class="font-mono text-[8.5px] font-medium uppercase tracking-[0.2em] text-zinc-500 dark:text-zinc-400">
+												sharepointWidgets
+											</span>
+										</div>
+									)}
+								</div>
+
+								<div class="min-w-0">
+									<p class="mb-1 font-mono text-xs text-zinc-500 dark:text-zinc-400">
+										{post.data.pubDate.toLocaleDateString(
+											"en-US",
+											{
+												year: "numeric",
+												month: "short",
+												day: "numeric",
+											},
+										)}
+									</p>
+									<h3 class="text-lg font-semibold tracking-tight group-hover:text-amber-600 dark:group-hover:text-amber-400">
+										{post.data.title}
+									</h3>
+									<p class="mt-1 line-clamp-2 text-sm text-zinc-600 dark:text-zinc-400">
+										{post.data.description}
+									</p>
+								</div>
+							</a>
+						);
+					})}
+				</div>
 			</section>
 		</main>
+
 		<Footer />
 	</body>
 </html>

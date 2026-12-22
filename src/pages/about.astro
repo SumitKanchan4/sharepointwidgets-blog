@@ -1,62 +1,155 @@
 ---
-import Layout from '../layouts/BlogPost.astro';
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import BrandMark from '../components/BrandMark.astro';
+import { SITE_TITLE } from '../consts';
+
+const focusAreas = [
+	{
+		title: 'Enterprise AI & Agentic Systems',
+		description:
+			'Designing production multi-agent architectures, Copilot Studio workflows, and Azure AI Foundry integrations grounded in enterprise governance.',
+	},
+	{
+		title: 'Microsoft 365 & SharePoint',
+		description:
+			'Deep hands-on architecture across SharePoint, SPFx, Power Platform (Power Automate, Power Pages, Dataverse), and Entra ID.',
+	},
+	{
+		title: 'Offline-First Software',
+		description:
+			'Building privacy-preserving Android apps and desktop utilities powered by on-device Small Language Models with zero recurring cloud overhead.',
+	},
+];
+
+const stack = [
+	'Azure AI Foundry',
+	'Copilot Studio',
+	'SharePoint & SPFx',
+	'Power Platform',
+	'Microsoft Entra ID',
+	'Azure Functions & APIM',
+	'TypeScript',
+	'Python',
+	'GitHub Actions',
+	'Astro',
+];
 ---
 
-<Layout
-	title="About"
-	description="Sumit Kanchan is a Solution Architect at Microsoft focused on AI Business Solutions, Agentic AI, Azure, Power Platform, and open-source engineering."
-	pubDate={new Date('2026-12-17')}
->
-	<p>
-		Hi, I am <strong>Sumit Kanchan</strong>, a Solution Architect at Microsoft
-		with over 16 years of experience designing and building enterprise software.
-	</p>
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead
+			title={`About | ${SITE_TITLE}`}
+			description="About Sumit Kanchan — Architect AI focused on Enterprise AI, Agentic systems, M365, and privacy-first software."
+		/>
+	</head>
+	<body class="bg-[#faf9f6] text-zinc-900 dark:bg-[#0f1115] dark:text-zinc-100">
+		<Header />
 
-	<h2>What I Work On</h2>
-	<p>
-		My current focus is on <strong>AI Business Solutions</strong>,
-		<strong>Generative AI</strong>, and <strong>Agentic AI</strong>. I work
-		closely with <strong>Microsoft 365 Copilot</strong>,
-		<strong>Copilot Studio</strong>, <strong>GitHub Copilot</strong>, and
-		<strong>Azure</strong> to turn AI capabilities into reliable, production-ready
-		enterprise systems.
-	</p>
-	<p>
-		Earlier in my career, I built deep expertise across SharePoint, Microsoft 365,
-		Power Platform, cloud migrations, and full-stack application development.
-		That foundation shapes how I approach architecture today: practical, secure,
-		and focused on solving real operational problems.
-	</p>
+		<main class="mx-auto max-w-4xl px-5 py-14 sm:py-20">
+			<!-- Intro -->
+			<section class="border-b border-zinc-200 pb-12 dark:border-zinc-800">
+				<div class="mb-5 flex items-center gap-3">
+					<div class="flex h-12 w-12 items-center justify-center rounded-lg border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+						<BrandMark class="h-7 w-7 text-zinc-900 dark:text-zinc-100" />
+					</div>
+					<div>
+						<p class="font-mono text-xs uppercase tracking-widest text-amber-600 dark:text-amber-400">
+							About
+						</p>
+						<h1 class="text-2xl font-bold tracking-tight sm:text-3xl">
+							Sumit Kanchan
+						</h1>
+					</div>
+				</div>
 
-	<h2>Beyond Microsoft Technologies</h2>
-	<p>
-		Outside of enterprise architecture, I like building independent software on
-		GitHub. Most of my personal projects explore local-first, offline-capable,
-		and privacy-focused engineering. One example is
-		<a href="https://github.com/SumitKanchan4/SecurePhotos" target="_blank" rel="noopener">SecurePhotos</a>,
-		a portable photo and memory manager that runs directly from an external drive
-		on any PC.
-	</p>
+				<p class="max-w-2xl text-base leading-relaxed text-zinc-700 dark:text-zinc-300 sm:text-lg">
+					I’m an <strong>Architect AI</strong> working on enterprise AI, Agentic
+					systems, and Microsoft 365 cloud architecture. I write practical notes
+					here at <strong>sharepointWidgets</strong> covering real-world
+					patterns, scripts, and lessons learned from building production
+					systems.
+				</p>
+				<p class="mt-4 max-w-2xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-base">
+					Outside of enterprise architecture, I build independent,
+					offline-first Android and desktop utilities designed for speed,
+					privacy, and zero recurring infrastructure cost—including
+					<a href="/projects/" class="font-medium text-amber-600 underline underline-offset-4 hover:text-amber-500 dark:text-amber-400">
+						KoshVault, SecurePhotos, BolBuddy, and DeskBuddy
+					</a>.
+				</p>
+			</section>
 
-	<h2>About This Blog</h2>
-	<p>
-		<strong>SharePoint Widgets</strong> started as a place to document everyday
-		SharePoint and automation challenges. As my work expanded into Azure, Power
-		Platform, and AI agents, the blog evolved with it. Today it hosts over 69
-		articles covering scripts, architectural patterns, and lessons learned from
-		building in production.
-	</p>
+			<!-- Focus Areas -->
+			<section class="border-b border-zinc-200 py-12 dark:border-zinc-800">
+				<p class="mb-2 text-xs font-semibold uppercase tracking-widest text-zinc-500 dark:text-zinc-400">
+					What I Work On
+				</p>
+				<h2 class="mb-6 text-2xl font-bold tracking-tight">Core Focus</h2>
+				<div class="grid grid-cols-1 gap-5 sm:grid-cols-3">
+					{focusAreas.map((item) => (
+						<div class="rounded-lg border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900/60">
+							<h3 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+								{item.title}
+							</h3>
+							<p class="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
+								{item.description}
+							</p>
+						</div>
+					))}
+				</div>
+			</section>
 
-	<h2>Connect</h2>
-	<ul>
-		<li>
-			<a href="https://www.linkedin.com/in/sumitkanchan/" target="_blank" rel="noopener">LinkedIn</a>
-		</li>
-		<li>
-			<a href="https://github.com/SumitKanchan4" target="_blank" rel="noopener">GitHub</a>
-		</li>
-		<li>
-			<a href="https://www.youtube.com/@sharepointwidgets7409" target="_blank" rel="noopener">YouTube</a>
-		</li>
-	</ul>
-</Layout>
+			<!-- Core Stack -->
+			<section class="border-b border-zinc-200 py-12 dark:border-zinc-800">
+				<p class="mb-2 text-xs font-semibold uppercase tracking-widest text-zinc-500 dark:text-zinc-400">
+					Toolbox
+				</p>
+				<h2 class="mb-5 text-2xl font-bold tracking-tight">Core Stack</h2>
+				<div class="flex flex-wrap gap-2">
+					{stack.map((tech) => (
+						<span class="rounded-md border border-zinc-200 bg-white px-3 py-1.5 font-mono text-xs text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
+							{tech}
+						</span>
+					))}
+				</div>
+			</section>
+
+			<!-- Links -->
+			<section class="pt-12">
+				<p class="mb-2 text-xs font-semibold uppercase tracking-widest text-zinc-500 dark:text-zinc-400">
+					Elsewhere
+				</p>
+				<h2 class="mb-5 text-2xl font-bold tracking-tight">Connect</h2>
+				<div class="flex flex-wrap gap-3">
+					<a
+						href="https://github.com/SumitKanchan4"
+						target="_blank"
+						rel="noopener noreferrer"
+						class="inline-flex items-center rounded-md border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-800 transition hover:border-amber-500 hover:text-amber-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-amber-400 dark:hover:text-amber-400"
+					>
+						GitHub &rarr;
+					</a>
+					<a
+						href="https://www.youtube.com/@sharepointwidgets7409"
+						target="_blank"
+						rel="noopener noreferrer"
+						class="inline-flex items-center rounded-md border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-800 transition hover:border-amber-500 hover:text-amber-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-amber-400 dark:hover:text-amber-400"
+					>
+						YouTube &rarr;
+					</a>
+					<a
+						href="/blog/"
+						class="inline-flex items-center rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
+					>
+						Read Articles
+					</a>
+				</div>
+			</section>
+		</main>
+
+		<Footer />
+	</body>
+</html>
