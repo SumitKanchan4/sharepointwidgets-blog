@@ -1,63 +1,155 @@
 ---
-import AboutHeroImage from '../assets/blog-placeholder-about.jpg';
-import Layout from '../layouts/BlogPost.astro';
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import BrandMark from '../components/BrandMark.astro';
+import { SITE_TITLE } from '../consts';
+
+const focusAreas = [
+	{
+		title: 'Enterprise AI & Agentic Systems',
+		description:
+			'Designing production multi-agent architectures, Copilot Studio workflows, and Azure AI Foundry integrations grounded in enterprise governance.',
+	},
+	{
+		title: 'Microsoft 365 & SharePoint',
+		description:
+			'Deep hands-on architecture across SharePoint, SPFx, Power Platform (Power Automate, Power Pages, Dataverse), and Entra ID.',
+	},
+	{
+		title: 'Offline-First Software',
+		description:
+			'Building privacy-preserving Android apps and desktop utilities powered by on-device Small Language Models with zero recurring cloud overhead.',
+	},
+];
+
+const stack = [
+	'Azure AI Foundry',
+	'Copilot Studio',
+	'SharePoint & SPFx',
+	'Power Platform',
+	'Microsoft Entra ID',
+	'Azure Functions & APIM',
+	'TypeScript',
+	'Python',
+	'GitHub Actions',
+	'Astro',
+];
 ---
 
-<Layout
-	title="About Me"
-	description="Lorem ipsum dolor sit amet"
-	pubDate={new Date('August 08 2021')}
-	heroImage={AboutHeroImage}
->
-	<p>
-		Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut
-		labore et dolore magna aliqua. Vitae ultricies leo integer malesuada nunc vel risus commodo
-		viverra. Adipiscing enim eu turpis egestas pretium. Euismod elementum nisi quis eleifend quam
-		adipiscing. In hac habitasse platea dictumst vestibulum. Sagittis purus sit amet volutpat. Netus
-		et malesuada fames ac turpis egestas. Eget magna fermentum iaculis eu non diam phasellus
-		vestibulum lorem. Varius sit amet mattis vulputate enim. Habitasse platea dictumst quisque
-		sagittis. Integer quis auctor elit sed vulputate mi. Dictumst quisque sagittis purus sit amet.
-	</p>
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead
+			title={`About | ${SITE_TITLE}`}
+			description="About Sumit Kanchan — Architect AI focused on Enterprise AI, Agentic systems, M365, and privacy-first software."
+		/>
+	</head>
+	<body class="bg-[#faf9f6] text-zinc-900 dark:bg-[#0f1115] dark:text-zinc-100">
+		<Header />
 
-	<p>
-		Morbi tristique senectus et netus. Id semper risus in hendrerit gravida rutrum quisque non
-		tellus. Habitasse platea dictumst quisque sagittis purus sit amet. Tellus molestie nunc non
-		blandit massa. Cursus vitae congue mauris rhoncus. Accumsan tortor posuere ac ut. Fringilla urna
-		porttitor rhoncus dolor. Elit ullamcorper dignissim cras tincidunt lobortis. In cursus turpis
-		massa tincidunt dui ut ornare lectus. Integer feugiat scelerisque varius morbi enim nunc.
-		Bibendum neque egestas congue quisque egestas diam. Cras ornare arcu dui vivamus arcu felis
-		bibendum. Dignissim suspendisse in est ante in nibh mauris. Sed tempus urna et pharetra pharetra
-		massa massa ultricies mi.
-	</p>
+		<main class="mx-auto max-w-4xl px-5 py-14 sm:py-20">
+			<!-- Intro -->
+			<section class="border-b border-zinc-200 pb-12 dark:border-zinc-800">
+				<div class="mb-5 flex items-center gap-3">
+					<div class="flex h-12 w-12 items-center justify-center rounded-lg border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+						<BrandMark class="h-7 w-7 text-zinc-900 dark:text-zinc-100" />
+					</div>
+					<div>
+						<p class="font-mono text-xs uppercase tracking-widest text-amber-600 dark:text-amber-400">
+							About
+						</p>
+						<h1 class="text-2xl font-bold tracking-tight sm:text-3xl">
+							Sumit Kanchan
+						</h1>
+					</div>
+				</div>
 
-	<p>
-		Mollis nunc sed id semper risus in. Convallis a cras semper auctor neque. Diam sit amet nisl
-		suscipit. Lacus viverra vitae congue eu consequat ac felis donec. Egestas integer eget aliquet
-		nibh praesent tristique magna sit amet. Eget magna fermentum iaculis eu non diam. In vitae
-		turpis massa sed elementum. Tristique et egestas quis ipsum suspendisse ultrices. Eget lorem
-		dolor sed viverra ipsum. Vel turpis nunc eget lorem dolor sed viverra. Posuere ac ut consequat
-		semper viverra nam. Laoreet suspendisse interdum consectetur libero id faucibus. Diam phasellus
-		vestibulum lorem sed risus ultricies tristique. Rhoncus dolor purus non enim praesent elementum
-		facilisis. Ultrices tincidunt arcu non sodales neque. Tempus egestas sed sed risus pretium quam
-		vulputate. Viverra suspendisse potenti nullam ac tortor vitae purus faucibus ornare. Fringilla
-		urna porttitor rhoncus dolor purus non. Amet dictum sit amet justo donec enim.
-	</p>
+				<p class="max-w-2xl text-base leading-relaxed text-zinc-700 dark:text-zinc-300 sm:text-lg">
+					I’m an <strong>Architect AI</strong> working on enterprise AI, Agentic
+					systems, and Microsoft 365 cloud architecture. I write practical notes
+					here at <strong>sharepointWidgets</strong> covering real-world
+					patterns, scripts, and lessons learned from building production
+					systems.
+				</p>
+				<p class="mt-4 max-w-2xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-base">
+					Outside of enterprise architecture, I build independent,
+					offline-first Android and desktop utilities designed for speed,
+					privacy, and zero recurring infrastructure cost—including
+					<a href="/projects/" class="font-medium text-amber-600 underline underline-offset-4 hover:text-amber-500 dark:text-amber-400">
+						KoshVault, SecurePhotos, BolBuddy, and DeskBuddy
+					</a>.
+				</p>
+			</section>
 
-	<p>
-		Mattis ullamcorper velit sed ullamcorper morbi tincidunt. Tortor posuere ac ut consequat semper
-		viverra. Tellus mauris a diam maecenas sed enim ut sem viverra. Venenatis urna cursus eget nunc
-		scelerisque viverra mauris in. Arcu ac tortor dignissim convallis aenean et tortor at. Curabitur
-		gravida arcu ac tortor dignissim convallis aenean et tortor. Egestas tellus rutrum tellus
-		pellentesque eu. Fusce ut placerat orci nulla pellentesque dignissim enim sit amet. Ut enim
-		blandit volutpat maecenas volutpat blandit aliquam etiam. Id donec ultrices tincidunt arcu. Id
-		cursus metus aliquam eleifend mi.
-	</p>
+			<!-- Focus Areas -->
+			<section class="border-b border-zinc-200 py-12 dark:border-zinc-800">
+				<p class="mb-2 text-xs font-semibold uppercase tracking-widest text-zinc-500 dark:text-zinc-400">
+					What I Work On
+				</p>
+				<h2 class="mb-6 text-2xl font-bold tracking-tight">Core Focus</h2>
+				<div class="grid grid-cols-1 gap-5 sm:grid-cols-3">
+					{focusAreas.map((item) => (
+						<div class="rounded-lg border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900/60">
+							<h3 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+								{item.title}
+							</h3>
+							<p class="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
+								{item.description}
+							</p>
+						</div>
+					))}
+				</div>
+			</section>
 
-	<p>
-		Tempus quam pellentesque nec nam aliquam sem. Risus at ultrices mi tempus imperdiet. Id porta
-		nibh venenatis cras sed felis eget velit. Ipsum a arcu cursus vitae. Facilisis magna etiam
-		tempor orci eu lobortis elementum. Tincidunt dui ut ornare lectus sit. Quisque non tellus orci
-		ac. Blandit libero volutpat sed cras. Nec tincidunt praesent semper feugiat nibh sed pulvinar
-		proin gravida. Egestas integer eget aliquet nibh praesent tristique magna.
-	</p>
-</Layout>
+			<!-- Core Stack -->
+			<section class="border-b border-zinc-200 py-12 dark:border-zinc-800">
+				<p class="mb-2 text-xs font-semibold uppercase tracking-widest text-zinc-500 dark:text-zinc-400">
+					Toolbox
+				</p>
+				<h2 class="mb-5 text-2xl font-bold tracking-tight">Core Stack</h2>
+				<div class="flex flex-wrap gap-2">
+					{stack.map((tech) => (
+						<span class="rounded-md border border-zinc-200 bg-white px-3 py-1.5 font-mono text-xs text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
+							{tech}
+						</span>
+					))}
+				</div>
+			</section>
+
+			<!-- Links -->
+			<section class="pt-12">
+				<p class="mb-2 text-xs font-semibold uppercase tracking-widest text-zinc-500 dark:text-zinc-400">
+					Elsewhere
+				</p>
+				<h2 class="mb-5 text-2xl font-bold tracking-tight">Connect</h2>
+				<div class="flex flex-wrap gap-3">
+					<a
+						href="https://github.com/SumitKanchan4"
+						target="_blank"
+						rel="noopener noreferrer"
+						class="inline-flex items-center rounded-md border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-800 transition hover:border-amber-500 hover:text-amber-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-amber-400 dark:hover:text-amber-400"
+					>
+						GitHub &rarr;
+					</a>
+					<a
+						href="https://www.youtube.com/@sharepointwidgets7409"
+						target="_blank"
+						rel="noopener noreferrer"
+						class="inline-flex items-center rounded-md border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-800 transition hover:border-amber-500 hover:text-amber-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-amber-400 dark:hover:text-amber-400"
+					>
+						YouTube &rarr;
+					</a>
+					<a
+						href="/blog/"
+						class="inline-flex items-center rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
+					>
+						Read Articles
+					</a>
+				</div>
+			</section>
+		</main>
+
+		<Footer />
+	</body>
+</html>

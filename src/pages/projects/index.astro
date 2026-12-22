@@ -1,0 +1,115 @@
+---
+import { getCollection } from "astro:content";
+import { Image } from "astro:assets";
+import BaseHead from "../../components/BaseHead.astro";
+import Header from "../../components/Header.astro";
+import Footer from "../../components/Footer.astro";
+import BrandMark from "../../components/BrandMark.astro";
+import { SITE_TITLE } from "../../consts";
+
+const projects = (await getCollection("projects")).sort(
+	(a, b) => (a.data.order ?? 99) - (b.data.order ?? 99),
+);
+
+const statusStyles: Record<string, string> = {
+	Live: "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300",
+	Beta: "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-300",
+	"In Development":
+		"border-zinc-200 bg-zinc-100 text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300",
+	Archived:
+		"border-zinc-200 bg-zinc-50 text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-500",
+};
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead
+			title={`Projects | ${SITE_TITLE}`}
+			description="Independent offline-first Android apps, desktop utilities, and open-source tools by Sumit Kanchan."
+		/>
+	</head>
+	<body class="bg-[#faf9f6] text-zinc-900 dark:bg-[#0f1115] dark:text-zinc-100">
+		<Header />
+
+		<main class="mx-auto max-w-6xl px-5 py-12 sm:py-16">
+			<!-- Page Header -->
+			<section class="mb-10 border-b border-zinc-200 pb-8 dark:border-zinc-800">
+				<p class="text-xs font-semibold uppercase tracking-widest text-amber-600 dark:text-amber-400">
+					Builds & Utilities
+				</p>
+				<h1 class="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">
+					Projects
+				</h1>
+				<p class="mt-2 max-w-2xl text-sm text-zinc-600 dark:text-zinc-400 sm:text-base">
+					Offline-first Android apps, desktop utilities, and
+					open-source tools built for speed, privacy, and zero
+					recurring cloud overhead.
+				</p>
+			</section>
+
+			<!-- Projects Grid -->
+			{projects.length > 0 ? (
+				<section class="grid grid-cols-1 gap-6 md:grid-cols-2">
+					{projects.map((project) => (
+						<a
+							href={`/projects/${project.id}/`}
+							class="group flex flex-col overflow-hidden rounded-lg border border-zinc-200 bg-white transition hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:border-zinc-600"
+						>
+							<div class="relative aspect-[16/10] w-full overflow-hidden border-b border-zinc-200 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900">
+								{project.data.coverImage ? (
+									<img
+										src={project.data.coverImage}
+										alt={`${project.data.name} preview`}
+										loading="lazy"
+										class="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]"
+									/>
+								) : (
+									<div class="flex h-full w-full flex-col items-center justify-center gap-2 bg-[radial-gradient(circle_at_top_right,rgba(245,158,11,0.12),transparent_60%),linear-gradient(to_right,#e4e4e7_1px,transparent_1px),linear-gradient(to_bottom,#e4e4e7_1px,transparent_1px)] bg-[size:100%_100%,20px_20px,20px_20px] dark:bg-[radial-gradient(circle_at_top_right,rgba(245,158,11,0.18),transparent_60%),linear-gradient(to_right,#27272a_1px,transparent_1px),linear-gradient(to_bottom,#27272a_1px,transparent_1px)]">
+										<BrandMark class="h-10 w-10 text-zinc-800 opacity-85 transition duration-300 group-hover:scale-105 group-hover:opacity-100 dark:text-zinc-200" />
+										<span class="rounded border border-zinc-300 bg-[#faf9f6]/90 px-2.5 py-0.5 font-mono text-xs text-zinc-600 dark:border-zinc-700 dark:bg-zinc-950/90 dark:text-zinc-400">
+											{project.data.name}
+										</span>
+									</div>
+								)}
+							</div>
+
+							<div class="flex flex-1 flex-col p-5">
+								<div class="mb-2 flex items-center justify-between gap-2">
+									<h2 class="text-lg font-semibold tracking-tight group-hover:text-amber-600 dark:group-hover:text-amber-400">
+										{project.data.name}
+									</h2>
+									<span
+										class={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${statusStyles[project.data.status] ?? statusStyles["In Development"]}`}
+									>
+										{project.data.status}
+									</span>
+								</div>
+
+								<p class="text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+									{project.data.tagline}
+								</p>
+
+								<div class="mt-auto flex items-center justify-between border-t border-zinc-100 pt-4 mt-4 text-xs dark:border-zinc-800">
+									<span class="font-mono text-zinc-500 dark:text-zinc-400">
+										{project.data.pricing ??
+											"Free / Open Source"}
+									</span>
+									<span class="font-medium text-amber-600 transition group-hover:translate-x-0.5 dark:text-amber-400">
+										View details &rarr;
+									</span>
+								</div>
+							</div>
+						</a>
+					))}
+				</section>
+			) : (
+				<div class="rounded-lg border border-dashed border-zinc-300 bg-white px-6 py-12 text-center text-sm text-zinc-500 dark:border-zinc-700 dark:bg-zinc-900/40 dark:text-zinc-400">
+					No projects published yet.
+				</div>
+			)}
+		</main>
+
+		<Footer />
+	</body>
+</html>

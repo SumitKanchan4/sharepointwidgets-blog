@@ -73,8 +73,22 @@
 /* Comfortable reading column only for blog post bodies (.prose) */
 .prose {
   max-width: 720px;
+  margin-left: auto;
+  margin-right: auto;
   font-size: 1.05rem;
   line-height: 1.75;
+}
+
+.prose img {
+  display: block;
+  margin: 1.5rem auto;
+  border-radius: 8px;
+  border: 1px solid #e4e4e7;
+}
+
+.prose a:has(> img) {
+  display: block;
+  text-align: center;
 }
 
 .prose p {
@@ -96,6 +110,47 @@
   margin-bottom: 0.5rem;
 }
 
+.prose h4 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.prose ul {
+  list-style-type: disc;
+  padding-left: 1.5rem;
+  margin-top: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.prose ol {
+  list-style-type: decimal;
+  padding-left: 1.5rem;
+  margin-top: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.prose li {
+  margin-bottom: 0.45rem;
+  padding-left: 0.2rem;
+}
+
+.prose li::marker {
+  color: #d97706;
+}
+
+.prose ul ul,
+.prose ol ul {
+  list-style-type: circle;
+  margin-top: 0.35rem;
+  margin-bottom: 0.35rem;
+}
+
+.prose strong {
+  font-weight: 600;
+}
+
 .prose a {
   color: #d97706;
   text-decoration: underline;
@@ -112,4 +167,47 @@
 
 html.dark .prose blockquote {
   color: #a1a1aa;
+}
+
+
+html.dark .prose img {
+  border-color: #27272a;
+}
+
+.prose hr {
+  border: 0;
+  border-top: 1px solid #e4e4e7;
+  margin: 2rem 0;
+}
+
+html.dark .prose hr {
+  border-top-color: #27272a;
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.5rem 0;
+  font-size: 0.95rem;
+}
+
+.prose th,
+.prose td {
+  border: 1px solid #e4e4e7;
+  padding: 0.6rem 0.85rem;
+  text-align: left;
+}
+
+.prose th {
+  background-color: #f4f4f5;
+  font-weight: 600;
+}
+
+html.dark .prose th,
+html.dark .prose td {
+  border-color: #27272a;
+}
+
+html.dark .prose th {
+  background-color: #18181b;
 }

@@ -1,112 +1,312 @@
 ---
-import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import BaseHead from '../../components/BaseHead.astro';
 import Footer from '../../components/Footer.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
 import Header from '../../components/Header.astro';
+import BrandMark from '../../components/BrandMark.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
 
-const posts = (await getCollection('blog')).sort(
-	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-);
+const STARTER_SLUGS = new Set([
+	'first-post',
+	'second-post',
+	'third-post',
+	'markdown-style-guide',
+	'using-mdx',
+]);
+
+const getPostTag = (post: any): string => {
+	if (post.data.categories && post.data.categories.length > 0) {
+		return post.data.categories[0];
+	}
+	const text = `${post.data.title} ${post.data.description || ''}`.toLowerCase();
+	if (/\b(copilot|agent|agentic|llm|openai|chatgpt|\bai\b)\b/.test(text)) return 'AI & Agents';
+	if (/\b(azure|entra|federated|graph|oauth|function|app service)\b/.test(text)) return 'Azure';
+	if (/\b(power automate|power apps|power platform|flow|dataverse)\b/.test(text)) return 'Power Platform';
+	if (/\b(powershell|pnp|script|cli|automation)\b/.test(text)) return 'PowerShell';
+	if (/\b(spfx|react|typescript|javascript|node)\b/.test(text)) return 'Development';
+	return 'SharePoint & M365';
+};
+
+const getPostUrl = (post: any) => {
+	if (post.data.permalink) {
+		const clean = post.data.permalink
+			.replace(/^\/+/, '')
+			.replace(/\.html$/i, '')
+			.replace(/\/+$/, '');
+		return `/${clean}`;
+	}
+	return `/blog/${post.id}/`;
+};
+
+const getPostThumb = (post: any) => {
+	if (post.data.heroImage) return post.data.heroImage.src;
+	const body = post.body ?? '';
+	const mdMatch = body.match(/!\[[^\]]*\]\((https?:\/\/[^\s)]+)\)/);
+	if (mdMatch) return mdMatch[1];
+	const htmlMatch = body.match(/<img[^>]+src=["'](https?:\/\/[^"']+)["']/i);
+	if (htmlMatch) return htmlMatch[1];
+	return null;
+};
+
+const posts = (await getCollection('blog'))
+	.filter(
+		(post) =>
+			!STARTER_SLUGS.has(post.id.replace(/\.(md|mdx)$/i, '')) &&
+			!post.data.title.toLowerCase().includes('markdown style guide')
+	)
+	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+	.map((post) => ({
+		...post,
+		tag: getPostTag(post),
+		url: getPostUrl(post),
+		thumb: getPostThumb(post),
+	}));
+
+const tagCounts = posts.reduce<Record<string, number>>((acc, post) => {
+	acc[post.tag] = (acc[post.tag] || 0) + 1;
+	return acc;
+}, {});
+
+const tags = Object.entries(tagCounts)
+	.sort((a, b) => b[1] - a[1])
+	.map(([name, count]) => ({ name, count }));
 ---
 
 <!doctype html>
 <html lang="en">
 	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-		<style>
-			main {
-				width: 960px;
-			}
-			ul {
-				display: flex;
-				flex-wrap: wrap;
-				gap: 2rem;
-				list-style-type: none;
-				margin: 0;
-				padding: 0;
-			}
-			ul li {
-				width: calc(50% - 1rem);
-			}
-			ul li * {
-				text-decoration: none;
-				transition: 0.2s ease;
-			}
-			ul li:first-child {
-				width: 100%;
-				margin-bottom: 1rem;
-				text-align: center;
-			}
-			ul li:first-child img {
-				width: 100%;
-			}
-			ul li:first-child .title {
-				font-size: 2.369rem;
-			}
-			ul li img {
-				margin-bottom: 0.5rem;
-				border-radius: 12px;
-			}
-			ul li a {
-				display: block;
-			}
-			.title {
-				margin: 0;
-				color: rgb(var(--black));
-				line-height: 1;
-			}
-			.date {
-				margin: 0;
-				color: rgb(var(--gray));
-			}
-			ul li a:hover h4,
-			ul li a:hover .date {
-				color: rgb(var(--accent));
-			}
-			ul a:hover img {
-				box-shadow: var(--box-shadow);
-			}
-			@media (max-width: 720px) {
-				ul {
-					gap: 0.5em;
-				}
-				ul li {
-					width: 100%;
-					text-align: center;
-				}
-				ul li:first-child {
-					margin-bottom: 0;
-				}
-				ul li:first-child .title {
-					font-size: 1.563em;
-				}
-			}
-		</style>
+		<BaseHead title={`Articles | ${SITE_TITLE}`} description={SITE_DESCRIPTION} />
 	</head>
-	<body>
+	<body class="bg-[#faf9f6] text-zinc-900 dark:bg-[#0f1115] dark:text-zinc-100">
 		<Header />
-		<main>
-			<section>
-				<ul>
-					{posts.map((post) => (
-						<li>
-							<a href={`/blog/${post.id}/`}>
-								{post.data.heroImage && (
-									<Image width={720} height={360} src={post.data.heroImage} alt="" />
-								)}
-								<h4 class="title">{post.data.title}</h4>
-								<p class="date">
-									<FormattedDate date={post.data.pubDate} />
-								</p>
-							</a>
-						</li>
+
+		<main class="mx-auto max-w-6xl px-5 py-12 sm:py-16">
+			<div class="mb-8">
+				<p class="text-xs font-semibold uppercase tracking-widest text-amber-600 dark:text-amber-400">
+					Technical Archive
+				</p>
+				<h1 class="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">
+					All Articles
+				</h1>
+				<p class="mt-2 max-w-2xl text-sm text-zinc-600 dark:text-zinc-400 sm:text-base">
+					Practical guides, scripts, and architectural notes across AI Agents, Azure, Power Platform, SharePoint, and Microsoft 365.
+				</p>
+			</div>
+
+			<!-- Search & Topic Filter Controls -->
+			<section class="mb-8 rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900/60">
+				<div class="mb-4 flex flex-wrap items-center gap-3">
+					<div class="relative min-w-[240px] flex-1">
+						<svg
+							class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+							viewBox="0 0 24 24"
+							aria-hidden="true"
+						>
+							<path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+						</svg>
+						<input
+							type="search"
+							id="search-input"
+							class="w-full rounded-md border border-zinc-300 bg-[#faf9f6] py-2 pl-9 pr-3.5 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+							placeholder="Search articles, topics, or content..."
+							aria-label="Search articles"
+						/>
+					</div>
+					<span class="font-mono text-xs text-zinc-500 dark:text-zinc-400" id="post-count">
+						Showing {posts.length} of {posts.length} articles
+					</span>
+				</div>
+				<div class="flex flex-wrap gap-2" id="filter-pills">
+					<button
+						type="button"
+						class="pill active rounded-full border border-zinc-900 bg-zinc-900 px-3 py-1 text-xs font-medium text-white transition dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900"
+						data-tag="all"
+					>
+						All <span class="opacity-70">({posts.length})</span>
+					</button>
+					{tags.map((t) => (
+						<button
+							type="button"
+							class="pill rounded-full border border-zinc-300 bg-white px-3 py-1 text-xs font-medium text-zinc-700 transition hover:border-amber-500 hover:text-amber-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-amber-400 dark:hover:text-amber-400"
+							data-tag={t.name}
+						>
+							{t.name} <span class="opacity-60">({t.count})</span>
+						</button>
 					))}
-				</ul>
+				</div>
 			</section>
+
+			<!-- Posts Grid -->
+			<section class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3" id="posts-grid">
+				{posts.map((post) => (
+					<a
+						href={post.url}
+						class="post-card group flex flex-col overflow-hidden rounded-lg border border-zinc-200 bg-white transition hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:border-zinc-600"
+						data-tag={post.tag}
+						data-url={post.url.replace(/\/+$/, '').toLowerCase()}
+						data-search={`${post.data.title} ${post.data.description || ''} ${post.tag}`.toLowerCase()}
+					>
+						<div class="relative aspect-[16/10] w-full overflow-hidden border-b border-zinc-200 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900">
+							{post.thumb ? (
+								<img
+									src={post.thumb}
+									alt={post.data.title}
+									loading="lazy"
+									class="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+								/>
+							) : (
+								<div class="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-[radial-gradient(circle_at_top_right,rgba(245,158,11,0.12),transparent_60%),linear-gradient(to_right,#e4e4e7_1px,transparent_1px),linear-gradient(to_bottom,#e4e4e7_1px,transparent_1px)] bg-[size:100%_100%,16px_16px,16px_16px] dark:bg-[radial-gradient(circle_at_top_right,rgba(245,158,11,0.18),transparent_60%),linear-gradient(to_right,#27272a_1px,transparent_1px),linear-gradient(to_bottom,#27272a_1px,transparent_1px)]">
+									<BrandMark class="h-9 w-9 text-zinc-800 opacity-85 transition duration-300 group-hover:scale-105 group-hover:opacity-100 dark:text-zinc-200" />
+									<span class="font-mono text-[8.5px] font-medium uppercase tracking-[0.2em] text-zinc-500 dark:text-zinc-400">
+										sharepointWidgets
+									</span>
+								</div>
+							)}
+						</div>
+
+						<div class="flex flex-1 flex-col p-4">
+							<div class="mb-2 flex items-center justify-between gap-2">
+								<span class="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-700 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-300">
+									{post.tag}
+								</span>
+								<span class="font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
+									<FormattedDate date={post.data.pubDate} />
+								</span>
+							</div>
+							<h2 class="text-base font-semibold leading-snug tracking-tight group-hover:text-amber-600 dark:group-hover:text-amber-400">
+								{post.data.title}
+							</h2>
+							{post.data.description && (
+								<p class="mt-1.5 line-clamp-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
+									{post.data.description}
+								</p>
+							)}
+						</div>
+					</a>
+				))}
+			</section>
+
+			<div
+				class="mt-6 hidden rounded-lg border border-dashed border-zinc-300 bg-white px-6 py-12 text-center text-sm text-zinc-500 dark:border-zinc-700 dark:bg-zinc-900/40 dark:text-zinc-400"
+				id="empty-state"
+			>
+				No articles match your search. Try clearing the filter or using a different keyword.
+			</div>
 		</main>
+
 		<Footer />
+
+		<script is:inline>
+			const searchInput = document.getElementById('search-input');
+			const pills = document.querySelectorAll('.pill');
+			const cards = document.querySelectorAll('.post-card');
+			const countEl = document.getElementById('post-count');
+			const emptyEl = document.getElementById('empty-state');
+
+			const activeClasses = [
+				'border-zinc-900',
+				'bg-zinc-900',
+				'text-white',
+				'dark:border-zinc-100',
+				'dark:bg-zinc-100',
+				'dark:text-zinc-900',
+			];
+			const inactiveClasses = [
+				'border-zinc-300',
+				'bg-white',
+				'text-zinc-700',
+				'dark:border-zinc-700',
+				'dark:bg-zinc-900',
+				'dark:text-zinc-300',
+			];
+
+			let activeTag = 'all';
+			let pagefind = null;
+			let searchToken = 0;
+			const total = cards.length;
+
+			const normalizeUrl = (u) =>
+				(u || '')
+					.replace(/\/index\.html$/i, '')
+					.replace(/\.html$/i, '')
+					.replace(/\/+$/, '')
+					.toLowerCase();
+
+			async function loadPagefind() {
+				if (pagefind) return pagefind;
+				try {
+					pagefind = await import('/pagefind/pagefind.js');
+					await pagefind.init();
+				} catch {
+					pagefind = null;
+				}
+				return pagefind;
+			}
+
+			async function applyFilters() {
+				const token = ++searchToken;
+				const query = (searchInput?.value || '').trim().toLowerCase();
+				let matchedUrls = null;
+
+				// Try full-text Pagefind index first; gracefully fall back to title/description filter in dev mode
+				if (query) {
+					const pf = await loadPagefind();
+					if (token !== searchToken) return; // ignore stale keystroke
+					if (pf) {
+						const search = await pf.search(query);
+						if (token !== searchToken) return;
+						const results = await Promise.all(search.results.map((r) => r.data()));
+						if (token !== searchToken) return;
+						matchedUrls = new Set(results.map((d) => normalizeUrl(d.url)));
+					}
+				}
+
+				let visible = 0;
+				cards.forEach((card) => {
+					const tag = card.dataset.tag || '';
+					const haystack = card.dataset.search || '';
+					const cardUrl = normalizeUrl(card.dataset.url || card.getAttribute('href'));
+					const matchesTag = activeTag === 'all' || tag === activeTag;
+					const matchesQuery = !query
+						? true
+						: matchedUrls
+							? matchedUrls.has(cardUrl) || haystack.includes(query)
+							: haystack.includes(query);
+
+					if (matchesTag && matchesQuery) {
+						card.classList.remove('hidden');
+						visible++;
+					} else {
+						card.classList.add('hidden');
+					}
+				});
+
+				if (countEl) {
+					countEl.textContent = `Showing ${visible} of ${total} articles`;
+				}
+				if (emptyEl) {
+					emptyEl.classList.toggle('hidden', visible !== 0);
+				}
+			}
+
+			searchInput?.addEventListener('input', applyFilters);
+
+			pills.forEach((pill) => {
+				pill.addEventListener('click', () => {
+					pills.forEach((p) => {
+						p.classList.remove(...activeClasses);
+						p.classList.add(...inactiveClasses);
+					});
+					pill.classList.remove(...inactiveClasses);
+					pill.classList.add(...activeClasses);
+					activeTag = pill.dataset.tag || 'all';
+					applyFilters();
+				});
+			});
+		</script>
 	</body>
 </html>
