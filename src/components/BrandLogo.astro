@@ -1,0 +1,135 @@
+---
+interface Props {
+  showWordmark?: boolean;
+  class?: string;
+}
+
+const { showWordmark = true, class: className = "" } = Astro.props;
+---
+
+<a
+  href="/"
+  class={`sw-brand group inline-flex items-center gap-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 rounded-sm ${className}`}
+  aria-label="sharepointWidgets Home"
+>
+  <svg
+    class="sw-mark h-7 w-7 shrink-0 text-zinc-900 dark:text-zinc-100"
+    viewBox="0 0 64 64"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+  >
+    <!-- W base double-line paths -->
+    <path
+      class="sw-stroke sw-w1"
+      d="M8 26L21 54L32 34L43 54L56 26"
+      stroke="currentColor"
+      stroke-width="3.2"
+      stroke-linecap="square"
+      stroke-linejoin="miter"
+    />
+    <path
+      class="sw-stroke sw-w2"
+      d="M14 26L21 41L32 23L43 41L50 26"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="square"
+      stroke-linejoin="miter"
+    />
+
+    <!-- S upper geometric path -->
+    <path
+      class="sw-stroke sw-s1"
+      d="M41 13C41 9.5 37.5 7 32 7C26.5 7 23 9.5 23 13C23 17 28 18.5 32 19.5C36 20.5 41 22 41 26C41 29.5 37.5 32 32 32C26.5 32 23 29.5 23 26"
+      stroke="currentColor"
+      stroke-width="3.2"
+      stroke-linecap="square"
+    />
+
+    <!-- Amber accent diamond node -->
+    <rect
+      class="sw-node"
+      x="28.5"
+      y="30.5"
+      width="7"
+      height="7"
+      transform="rotate(45 32 34)"
+      fill="#F59E0B"
+    />
+  </svg>
+
+  {showWordmark && (
+    <span class="font-sans text-[15px] font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
+      sharepoint<span class="font-normal text-zinc-600 dark:text-zinc-400">Widgets</span>
+    </span>
+  )}
+</a>
+
+<style>
+  .sw-stroke {
+    stroke-dasharray: 160;
+    stroke-dashoffset: 0;
+  }
+
+  /* One-shot load animation */
+  .sw-mark .sw-w1 {
+    animation: sw-draw 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .sw-mark .sw-w2 {
+    animation: sw-draw 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.08s forwards;
+  }
+  .sw-mark .sw-s1 {
+    animation: sw-draw 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.14s forwards;
+  }
+  .sw-mark .sw-node {
+    transform-origin: 32px 34px;
+    animation: sw-pop 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.45s both;
+  }
+
+  /* Subtle hover replay */
+  .sw-brand:hover .sw-w1,
+  .sw-brand:hover .sw-w2,
+  .sw-brand:hover .sw-s1 {
+    animation: sw-draw-hover 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .sw-brand:hover .sw-node {
+    animation: sw-pop-hover 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes sw-draw {
+    from { stroke-dashoffset: 160; }
+    to { stroke-dashoffset: 0; }
+  }
+
+  @keyframes sw-draw-hover {
+    0% { stroke-dashoffset: 160; }
+    100% { stroke-dashoffset: 0; }
+  }
+
+  @keyframes sw-pop {
+    from { opacity: 0; transform: rotate(45deg) scale(0.4); }
+    to { opacity: 1; transform: rotate(45deg) scale(1); }
+  }
+
+  @keyframes sw-pop-hover {
+    0% { transform: rotate(45deg) scale(0.75); }
+    60% { transform: rotate(45deg) scale(1.15); }
+    100% { transform: rotate(45deg) scale(1); }
+  }
+
+  /* Respect OS reduced-motion preference */
+  @media (prefers-reduced-motion: reduce) {
+    .sw-mark .sw-w1,
+    .sw-mark .sw-w2,
+    .sw-mark .sw-s1,
+    .sw-mark .sw-node,
+    .sw-brand:hover .sw-w1,
+    .sw-brand:hover .sw-w2,
+    .sw-brand:hover .sw-s1,
+    .sw-brand:hover .sw-node {
+      animation: none !important;
+      stroke-dashoffset: 0 !important;
+      opacity: 1 !important;
+    }
+  }
+</style>
