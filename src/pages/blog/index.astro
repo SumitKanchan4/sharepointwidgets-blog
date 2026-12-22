@@ -36,7 +36,7 @@ const getPostUrl = (post: any) => {
 			.replace(/\/+$/, '');
 		return `/${clean}`;
 	}
-	return `/blog/${post.id}/`;
+	return `/blog/${post.id}`;
 };
 
 const getPostThumb = (post: any) => {

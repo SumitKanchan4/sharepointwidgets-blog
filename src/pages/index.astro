@@ -24,7 +24,7 @@ const getPostUrl = (post: (typeof latestPosts)[number]) => {
 			.replace(/\/+$/, "");
 		return `/${clean}`;
 	}
-	return `/blog/${post.id}/`;
+	return `/blog/${post.id}`;
 };
 
 const getPostThumb = (post: (typeof latestPosts)[number]) => {
@@ -72,13 +72,13 @@ const statusStyles: Record<string, string> = {
 				</p>
 				<div class="mt-8 flex flex-wrap gap-3">
 					<a
-						href="/projects/"
+						href="/projects"
 						class="inline-flex items-center rounded-md bg-zinc-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
 					>
 						Explore Projects
 					</a>
 					<a
-						href="/blog/"
+						href="/blog"
 						class="inline-flex items-center rounded-md border border-zinc-300 bg-white px-4 py-2.5 text-sm font-medium text-zinc-800 transition hover:border-zinc-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-zinc-500"
 					>
 						Read Articles
@@ -99,7 +99,7 @@ const statusStyles: Record<string, string> = {
 							</h2>
 						</div>
 						<a
-							href="/projects/"
+							href="/projects"
 							class="text-sm font-medium text-zinc-700 transition hover:text-amber-600 dark:text-zinc-300 dark:hover:text-amber-400"
 						>
 							View all &rarr;
@@ -109,7 +109,7 @@ const statusStyles: Record<string, string> = {
 					<div class="grid grid-cols-1 gap-6 md:grid-cols-2">
 						{featuredProjects.map((project) => (
 							<a
-								href={`/projects/${project.id}/`}
+								href={`/projects/${project.id}`}
 								class="group flex flex-col overflow-hidden rounded-lg border border-zinc-200 bg-white transition hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:border-zinc-600"
 							>
 								<div class="relative aspect-[16/10] w-full overflow-hidden border-b border-zinc-200 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900">
@@ -160,7 +160,7 @@ const statusStyles: Record<string, string> = {
 						</h2>
 					</div>
 					<a
-						href="/blog/"
+						href="/blog"
 						class="text-sm font-medium text-zinc-700 transition hover:text-amber-600 dark:text-zinc-300 dark:hover:text-amber-400"
 					>
 						All articles &rarr;
