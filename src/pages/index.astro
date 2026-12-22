@@ -18,11 +18,9 @@ const latestPosts = (await getCollection("blog"))
 
 const getPostUrl = (post: (typeof latestPosts)[number]) => {
 	if (post.data.permalink) {
-		const clean = post.data.permalink
-			.replace(/^\/+/, "")
-			.replace(/\.html$/i, "")
-			.replace(/\/+$/, "");
-		return `/${clean}`;
+		return post.data.permalink.startsWith("/")
+			? post.data.permalink
+			: `/${post.data.permalink}`;
 	}
 	return `/blog/${post.id}`;
 };

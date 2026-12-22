@@ -24,8 +24,48 @@ export async function getStaticPaths() {
 type Props = CollectionEntry<"blog">;
 const post = Astro.props;
 const { Content } = await render(post);
+
+function extractExcerpt(body: string, fallback: string, maxLen = 155): string {
+    const plain = body
+        .replace(/```[\s\S]*?```/g, " ")
+        .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
+        .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+        .replace(/<[^>]+>/g, " ")
+        .replace(/^#{1,6}\s+.*$/gm, " ")
+        .replace(/[*_~`>|]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    if (!plain) return fallback;
+    if (plain.length <= maxLen) return plain;
+    const cut = plain.slice(0, maxLen).replace(/\s+\S*$/, "");
+    return `${cut}…`;
+}
+
+function extractFirstImage(body: string): string | undefined {
+    const mdMatch = body.match(/!\[[^\]]*\]\((https?:\/\/[^\s)]+)\)/);
+    if (mdMatch) return mdMatch[1];
+    const htmlMatch = body.match(/<img[^>]+src=["'](https?:\/\/[^"']+)["']/i);
+    if (htmlMatch) return htmlMatch[1];
+    return undefined;
+}
+
+const rawBody = post.body ?? "";
+const needsExcerpt =
+    !post.data.description ||
+    post.data.description.trim() === post.data.title.trim();
+const metaDescription = needsExcerpt
+    ? extractExcerpt(rawBody, post.data.title)
+    : post.data.description;
+const ogImage = post.data.heroImage
+    ? new URL(post.data.heroImage.src, Astro.site).toString()
+    : extractFirstImage(rawBody);
 ---
 
-<BlogPost {...post.data}>
+<BlogPost
+    {...post.data}
+    description={metaDescription}
+    ogImage={ogImage}
+    canonical={post.data.permalink}
+>
     <Content />
 </BlogPost>

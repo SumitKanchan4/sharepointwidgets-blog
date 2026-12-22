@@ -1,20 +1,36 @@
 ---
-import { type CollectionEntry, getCollection, render } from 'astro:content';
-import BlogPost from '../../layouts/BlogPost.astro';
+import { type CollectionEntry, getCollection } from 'astro:content';
 
 export async function getStaticPaths() {
 	const posts = await getCollection('blog');
-	return posts.map((post) => ({
-		params: { slug: post.id },
-		props: post,
-	}));
+	return posts
+		.filter((post) => Boolean(post.data.permalink))
+		.map((post) => ({
+			params: { slug: post.id },
+			props: post,
+		}));
 }
 type Props = CollectionEntry<'blog'>;
 
 const post = Astro.props;
-const { Content } = await render(post);
+const targetPath = post.data.permalink!.startsWith('/')
+	? post.data.permalink!
+	: `/${post.data.permalink!}`;
+const canonicalUrl = new URL(targetPath, Astro.site).toString();
 ---
 
-<BlogPost {...post.data}>
-	<Content />
-</BlogPost>
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<title>Redirecting to {post.data.title}</title>
+		<link rel="canonical" href={canonicalUrl} />
+		<meta http-equiv="refresh" content={`0; url=${targetPath}`} />
+	</head>
+	<body>
+		<p>
+			This article has moved to
+			<a href={targetPath}>{canonicalUrl}</a>.
+		</p>
+	</body>
+</html>

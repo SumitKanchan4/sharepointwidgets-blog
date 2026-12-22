@@ -13,7 +13,18 @@ export default defineConfig({
 	build: {
 		format: 'file',
 	},
-	integrations: [mdx(), sitemap()],
+	integrations: [
+		mdx(),
+		sitemap({
+			filter: (page) => !/\/blog\/[^/]+/.test(page),
+			serialize: (item) => {
+				if (/\/\d{4}\/\d{2}\/[^/.]+$/.test(item.url)) {
+					item.url = `${item.url}.html`;
+				}
+				return item;
+			},
+		}),
+	],
 	fonts: [
 		{
 			provider: fontProviders.local(),

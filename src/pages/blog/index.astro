@@ -30,11 +30,9 @@ const getPostTag = (post: any): string => {
 
 const getPostUrl = (post: any) => {
 	if (post.data.permalink) {
-		const clean = post.data.permalink
-			.replace(/^\/+/, '')
-			.replace(/\.html$/i, '')
-			.replace(/\/+$/, '');
-		return `/${clean}`;
+		return post.data.permalink.startsWith('/')
+			? post.data.permalink
+			: `/${post.data.permalink}`;
 	}
 	return `/blog/${post.id}`;
 };
