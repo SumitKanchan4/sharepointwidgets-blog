@@ -17,6 +17,9 @@ pnpm-debug.log*
 .env
 .env.production
 
+# local migration export (contains email metadata)
+blogger-export.xml
+
 # macOS-specific files
 .DS_Store
 

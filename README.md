@@ -1,63 +1,30 @@
-# Astro Starter Kit: Blog
+# SharePoint Widgets
 
-```sh
-npm create astro@latest -- --template blog
-```
+Technical blog and project showcase by **Sumit Kanchan** — live at **[www.sharepointwidgets.com](https://www.sharepointwidgets.com)**.
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+Practical guides, scripts, and architectural notes from building enterprise AI systems and Microsoft 365 solutions, alongside independent privacy-first software.
 
-Features:
+## What You'll Find
 
-- ✅ Minimal styling (make it your own!)
-- ✅ 100/100 Lighthouse performance
-- ✅ SEO-friendly with canonical URLs and Open Graph data
-- ✅ Sitemap support
-- ✅ RSS Feed support
-- ✅ Markdown & MDX support
+- **AI & Agents** — Enterprise AI architecture, Copilot Studio, and agentic workflows
+- **SharePoint & Microsoft 365** — SPFx, list formatting, governance, and real-world patterns
+- **Power Platform & Azure** — Power Automate, Power Apps, Entra ID, Functions, and automation
+- **PowerShell & PnP** — Scripts and troubleshooting notes from production environments
+- **Offline-First Software** — Local-first, privacy-focused Android and desktop utilities
 
-## 🚀 Project Structure
+## Featured Projects
 
-Inside of your Astro project, you'll see the following folders and files:
+- **[KoshVault](https://www.sharepointwidgets.com/projects/koshvault)** — Offline-first, encrypted personal finance vault with on-device AI for Android
+- **[SecurePhotos](https://www.sharepointwidgets.com/projects/securephotos)** — Portable photo and memory manager that runs directly from an external drive
 
-```text
-├── public/
-├── src/
-│   ├── assets/
-│   ├── components/
-│   ├── content/
-│   ├── layouts/
-│   └── pages/
-├── astro.config.mjs
-├── README.md
-├── package.json
-└── tsconfig.json
-```
+Browse more on the [Projects](https://www.sharepointwidgets.com/projects) page.
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+## Built With
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+[Astro](https://astro.build) · [Tailwind CSS](https://tailwindcss.com) · [Pagefind](https://pagefind.app) · Hosted on GitHub Pages
 
-The `src/content/` directory contains "collections" of related Markdown and MDX documents. Use `getCollection()` to retrieve posts from `src/content/blog/`, and type-check your frontmatter using an optional schema. See [Astro's Content Collections docs](https://docs.astro.build/en/guides/content-collections/) to learn more.
+## Connect
 
-Any static assets, like images, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Check out [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
-
-## Credit
-
-This theme is based off of the lovely [Bear Blog](https://github.com/HermanMartinus/bearblog/).
+- [GitHub](https://github.com/SumitKanchan4)
+- [YouTube](https://www.youtube.com/@sharepointwidgets7409)
+- [LinkedIn](https://www.linkedin.com/in/sumitkanchan/)
