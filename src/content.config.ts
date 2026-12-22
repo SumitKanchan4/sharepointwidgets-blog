@@ -17,4 +17,25 @@ const blog = defineCollection({
 		}),
 });
 
-export const collections = { blog };
+const projects = defineCollection({
+	// Load Markdown and MDX files in the `src/content/projects/` directory.
+	loader: glob({ base: './src/content/projects', pattern: '**/*.{md,mdx}' }),
+	schema: ({ image }) =>
+		z.object({
+			name: z.string(),
+			tagline: z.string(),
+			status: z.enum(['Live', 'Beta', 'In Development', 'Archived']).default('Live'),
+			platform: z.array(z.string()).default(['Web']),
+			pricing: z.string().default('Free'),
+			featured: z.boolean().default(false),
+			order: z.number().default(99),
+			coverImage: z.optional(image()),
+			gallery: z.array(image()).optional(),
+			features: z.array(z.string()).default([]),
+			storeUrl: z.string().url().optional(),
+			repoUrl: z.string().url().optional(),
+			demoUrl: z.string().url().optional(),
+		}),
+});
+
+export const collections = { blog, projects };
